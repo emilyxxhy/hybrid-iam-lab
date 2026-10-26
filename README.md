@@ -18,7 +18,7 @@ On-premises Active Directory (`lab.local`) built, hardened, and documented as th
 | Conditional Access and MFA | Planned |
 | Privileged Identity Management | Planned |
 | Microsoft Sentinel detections | Planned |
-| DC rebuild on OpenStack (Terraform) | In progress |
+| DC rebuild on OpenStack (Terraform + `bootstrap/rebuild.ps1`) | Built |
 
 ## Roadmap
 
