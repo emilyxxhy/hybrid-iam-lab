@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 766" role="img" aria-label="Hybrid identity architecture. Entra Connect Sync copies accounts from Active Directory on OpenStack to Microsoft Entra ID. An employee opens WordPress over the NetBird VPN, is redirected to Entra ID to sign in, and returns with a signed SAML assertion." font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z" fill="#444444"/></marker></defs>
+<rect width="1320" height="766" fill="#fff"/>
+<text x="30" y="50" font-size="33" fill="#1b1b1b" text-anchor="start" font-weight="600">Hybrid Identity Architecture</text>
+<rect x="30" y="74" width="590" height="616" rx="10" fill="#f5f7fa" stroke="#9aa5b4" stroke-width="2"/>
+<svg x="49.0" y="87.0" width="28" height="28" viewBox="0 0 24 24" fill="#ed1944"><path d="M18.575 9.29h5.418v5.42h-5.418zM0 9.29h5.419v5.42H0zm18.575 7.827a1.207 1.207 0 0 1-1.206 1.206H6.623a1.207 1.207 0 0 1-1.205-1.206v-.858H0v5.252a2.236 2.236 0 0 0 2.229 2.23h19.53A2.237 2.237 0 0 0 24 21.512V16.26h-5.425zM21.763.258H2.233a2.236 2.236 0 0 0-2.23 2.23V7.74h5.419v-.858a1.206 1.206 0 0 1 1.205-1.206h10.746a1.206 1.206 0 0 1 1.205 1.206v.858H24V2.487A2.237 2.237 0 0 0 21.763.258Z"/></svg>
+<text x="88" y="108" font-size="21" fill="#1b1b1b" text-anchor="start" font-weight="600">HackUCF OpenStack (private network)</text>
+<rect x="900" y="74" width="390" height="214" rx="10" fill="#f0f7fd" stroke="#6aa9dc" stroke-width="2"/>
+<svg x="917.0" y="86.0" width="32" height="32" viewBox="0 0 17.999 16.001">
+	<defs>
+		<linearGradient id="i2qxzpg1" x1="7.697" y1="11.409" x2="14.082" y2="3.947" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#225086"/>
+			<stop offset="1" stop-color="#0055c5"/>
+		</linearGradient>
+		<linearGradient id="i2qxzpg2" x1="6.363" y1="12.413" x2="6.363" y2="-3.834" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#6df"/>
+			<stop offset="1" stop-color="#0294e4"/>
+		</linearGradient>
+		<linearGradient id="i2qxzpg3" x1="9" y1="14.621" x2="9" y2="-4.267" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#44dbf9"/>
+			<stop offset="1" stop-color="#cbf8ff"/>
+		</linearGradient>
+		<linearGradient id="i2qxzpg4" x1="13.5" y1="15.856" x2="13.5" y2="-.204" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#041642"/>
+			<stop offset="1" stop-color="#041642" stop-opacity=".25"/>
+		</linearGradient>
+	</defs>
+	<path d="M17.646 8.967l-7.5-8.46c-.599-.676-1.694-.676-2.294 0L.353 8.967c-.579.654-.428 1.641.323 2.111l7.499 4.688c.5.313 1.148.313 1.648 0l7.499-4.688c.751-.469.902-1.457.323-2.111z" fill="url(#i2qxzpg1)"/>
+	<path d="M10.147.507c-.599-.676-1.694-.676-2.294 0L.354 8.967c-.579.654-.428 1.641.323 2.111l3.126 1.954c.388.242 1.033.511 1.715.511.621 0 1.197-.18 1.676-.487L9 11.927 4.636 9.199 9.11 4.152c.55-.627 1.377-1.026 2.302-1.026.472 0 .917.107 1.314.292L10.147.509z" fill="url(#i2qxzpg2)"/>
+	<path fill="url(#i2qxzpg3)" d="M9 11.927l4.364-2.728h.001-.001L9 4.275l-4.364 4.924.052.032z"/>
+	<path d="M9 16c.287 0 .574-.078.824-.234l7.499-4.688c.751-.469.902-1.457.323-2.111L10.147.507C9.847.169 9.424 0 9 0z" fill="url(#i2qxzpg4)" fill-opacity=".5" opacity=".5"/>
+</svg>
+<text x="959" y="109" font-size="21" fill="#1b1b1b" text-anchor="start" font-weight="600">Microsoft Entra tenant</text>
+<rect x="820" y="354" width="470" height="336" rx="10" fill="#f5f7fa" stroke="#9aa5b4" stroke-width="2"/>
+<text x="1270" y="387" font-size="21" fill="#1b1b1b" text-anchor="end" font-weight="600">Users</text>
+<rect x="640" y="354" width="160" height="336" rx="10" fill="#e3f4f1" stroke="#0f766e" stroke-width="2"/>
+<text x="720" y="387" font-size="21" fill="#0f766e" text-anchor="middle" font-weight="600">NetBird VPN</text>
+<rect x="54" y="124" width="506" height="176" fill="#fff" stroke="#64748b" stroke-width="2"/>
+<text x="70" y="152" font-size="19" fill="#5a5a5a" text-anchor="start" font-weight="600">lab-dc01</text>
+<rect x="54" y="478" width="506" height="200" fill="#fff" stroke="#64748b" stroke-width="2"/>
+<text x="70" y="506" font-size="19" fill="#5a5a5a" text-anchor="start" font-weight="600">lab-wp01</text>
+<svg x="124.0" y="158.0" width="88" height="88" viewBox="0 0 50 50"><path fill="#59b4d9" d="M25 50c-1.232 0-2.392-.48-3.26-1.352L1.35 28.26a4.64 4.64 0 0 1 0-6.521L21.74 1.352a4.58 4.58 0 0 1 6.522 0L48.648 21.74C49.52 22.608 50 23.767 50 25s-.48 2.392-1.353 3.263L28.262 48.65a4.58 4.58 0 0 1-3.261 1.352"/><g fill="#fff"><path d="M38.614 21.093a3.91 3.91 0 0 0-3.91 3.909 3.88 3.88 0 0 0 .645 2.143l-7.744 7.744a4.55 4.55 0 0 0-.656-.373V14.76c1.167-.676 1.96-1.924 1.96-3.37A3.91 3.91 0 0 0 25 7.48a3.91 3.91 0 0 0-3.908 3.909c0 1.446.794 2.694 1.96 3.37v19.756a4.48 4.48 0 0 0-.632.353l-7.753-7.753a3.88 3.88 0 0 0 .628-2.113 3.91 3.91 0 0 0-3.908-3.909 3.91 3.91 0 0 0-3.91 3.909 3.91 3.91 0 0 0 3.91 3.909 3.88 3.88 0 0 0 1.274-.23l8.15 8.15c-.234.548-.364 1.15-.364 1.783 0 2.513 2.038 4.55 4.55 4.55a4.55 4.55 0 0 0 4.551-4.551c0-.62-.126-1.212-.35-1.75l8.173-8.172c.392.132.804.22 1.24.22a3.91 3.91 0 0 0 3.908-3.909 3.91 3.91 0 0 0-3.906-3.909z"/><path opacity=".5" d="M40.47 24.983l-1.784 1.784L24.065 12.15l1.784-1.784z"/><path opacity=".5" d="M24.166 10.377l1.785 1.785-14.62 14.62-1.785-1.785z"/></g><path d="M27.665 38.614a2.71 2.71 0 0 1-2.71 2.709 2.71 2.71 0 0 1-2.709-2.709 2.71 2.71 0 0 1 2.709-2.709 2.71 2.71 0 0 1 2.71 2.709m-.49-27.224c0 1.2-.973 2.174-2.174 2.174s-2.174-.973-2.174-2.174S23.8 9.215 25 9.215s2.174.973 2.174 2.174M13.563 25c0 1.2-.975 2.174-2.174 2.174S9.215 26.202 9.215 25s.973-2.174 2.174-2.174 2.174.973 2.174 2.174m27.225 0c0 1.2-.975 2.174-2.175 2.174S36.44 26.202 36.44 25s.974-2.174 2.174-2.174S40.79 23.8 40.79 25" fill="#b8d432"/><path opacity=".1" fill="#fff" d="M28.262 1.352A4.58 4.58 0 0 0 25.001 0c-1.23 0-2.39.48-3.26 1.352L1.352 21.74C.492 22.598 0 23.786 0 25s.492 2.403 1.352 3.26l11.543 11.544L34.6 7.7l-6.348-6.347z"/></svg>
+<text x="168" y="272" font-size="21" fill="#1b1b1b" text-anchor="middle" font-weight="600">Active Directory</text>
+<svg x="402.0" y="158.0" width="88" height="88" viewBox="0 0 18 18">
+	<defs>
+		<linearGradient id="i4zfggg1" x1="9" y1="12.743" x2="9" y2="0" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#0294e4"/>
+			<stop offset="1" stop-color="#6df"/>
+		</linearGradient>
+		<linearGradient id="i4zfggg2" x1="5.759" y1="5.393" x2="5.759" y2="18" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#b3b2b3"/>
+			<stop offset=".375" stop-color="#afaeaf"/>
+			<stop offset=".763" stop-color="#a2a2a2"/>
+			<stop offset="1" stop-color="#979797"/>
+		</linearGradient>
+		<linearGradient id="i4zfggg3" x1="13.493" y1="18" x2="13.493" y2="9.014" gradientUnits="userSpaceOnUse">
+			<stop offset=".001" stop-color="#773adc"/>
+			<stop offset=".342" stop-color="#8b55e6"/>
+			<stop offset=".756" stop-color="#9f70f0"/>
+			<stop offset="1" stop-color="#a67af4"/>
+		</linearGradient>
+	</defs>
+	<path d="m17.986,8.75c-.059-1.978-1.543-3.621-3.504-3.88C14.361,2.086,12.025-.084,9.24.002c-2.216-.04-4.217,1.324-4.988,3.402C1.886,3.691.084,5.664.014,8.046c.106,2.692,2.37,4.791,5.062,4.694.15,0,.303-.007.445-.019h8.195c.073-.001.146-.012.216-.032,2.188-.015,3.975-1.752,4.054-3.938Z" fill="url(#i4zfggg1)"/>
+	<path d="m9.851,17.572c-.013.248-.224.439-.472.427H2.139c-.248.012-.459-.179-.472-.427V5.821c.013-.248.224-.439.472-.427h7.24c.248-.012.459.179.472.427v11.751Z" fill="url(#i4zfggg2)"/>
+	<g fill="#003067">
+		<path d="M2.87 10.786c-.024-.516.373-.954.889-.98h4.073c.516.026.913.465.889.98.024.516-.374.954-.889.98H3.759c-.516-.026-.914-.464-.889-.98ZM2.87 7.871c-.024-.516.373-.954.889-.98h4.073c.516.026.913.465.889.98.024.516-.374.954-.889.98H3.759c-.516-.026-.914-.464-.889-.98Z"/>
+	</g>
+	<g fill="#50e6ff">
+		<circle cx="4.014" cy="7.871" r=".658"/>
+		<circle cx="4.014" cy="10.783" r=".658"/>
+	</g>
+	<circle cx="13.493" cy="13.507" r="4.493" fill="url(#i4zfggg3)"/>
+	<path d="M15.257 12.903h-.685c-.223.004-.402.187-.398.411.003.218.18.395.398.398h1.483c.223 0 .404-.181.404-.404v-1.752c.004-.223-.175-.407-.398-.411s-.407.175-.411.398c0 .004 0 .009 0 .013v.404c-.509-.679-1.308-1.079-2.157-1.078-.796-.008-1.554.343-2.063.955-.14.174-.114.428.06.569.17.138.42.115.562-.052.356-.427.886-.67 1.441-.663.783 0 1.484.482 1.764 1.213ZM11.337 15.599v-.404c.897 1.193 2.591 1.433 3.783.536.159-.12.305-.257.434-.408.145-.17.124-.425-.046-.57-.17-.145-.425-.124-.57.046-.678.796-1.873.892-2.669.214-.203-.173-.367-.386-.481-.627h.627c.223.004.407-.175.411-.398s-.175-.407-.398-.411c-.004 0-.009 0-.013 0h-1.483c-.223 0-.404.181-.404.404v1.618c-.004.223.175.407.398.411s.407-.175.411-.398c0-.004 0-.009 0-.013Z" fill="#fff"/>
+</svg>
+<text x="446" y="272" font-size="21" fill="#1b1b1b" text-anchor="middle" font-weight="600">Entra Connect Sync</text>
+<svg x="1046.0" y="138.0" width="88" height="88" viewBox="0 0 17.999 16.001">
+	<defs>
+		<linearGradient id="i5qxzpg1" x1="7.697" y1="11.409" x2="14.082" y2="3.947" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#225086"/>
+			<stop offset="1" stop-color="#0055c5"/>
+		</linearGradient>
+		<linearGradient id="i5qxzpg2" x1="6.363" y1="12.413" x2="6.363" y2="-3.834" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#6df"/>
+			<stop offset="1" stop-color="#0294e4"/>
+		</linearGradient>
+		<linearGradient id="i5qxzpg3" x1="9" y1="14.621" x2="9" y2="-4.267" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#44dbf9"/>
+			<stop offset="1" stop-color="#cbf8ff"/>
+		</linearGradient>
+		<linearGradient id="i5qxzpg4" x1="13.5" y1="15.856" x2="13.5" y2="-.204" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#041642"/>
+			<stop offset="1" stop-color="#041642" stop-opacity=".25"/>
+		</linearGradient>
+	</defs>
+	<path d="M17.646 8.967l-7.5-8.46c-.599-.676-1.694-.676-2.294 0L.353 8.967c-.579.654-.428 1.641.323 2.111l7.499 4.688c.5.313 1.148.313 1.648 0l7.499-4.688c.751-.469.902-1.457.323-2.111z" fill="url(#i5qxzpg1)"/>
+	<path d="M10.147.507c-.599-.676-1.694-.676-2.294 0L.354 8.967c-.579.654-.428 1.641.323 2.111l3.126 1.954c.388.242 1.033.511 1.715.511.621 0 1.197-.18 1.676-.487L9 11.927 4.636 9.199 9.11 4.152c.55-.627 1.377-1.026 2.302-1.026.472 0 .917.107 1.314.292L10.147.509z" fill="url(#i5qxzpg2)"/>
+	<path fill="url(#i5qxzpg3)" d="M9 11.927l4.364-2.728h.001-.001L9 4.275l-4.364 4.924.052.032z"/>
+	<path d="M9 16c.287 0 .574-.078.824-.234l7.499-4.688c.751-.469.902-1.457.323-2.111L10.147.507C9.847.169 9.424 0 9 0z" fill="url(#i5qxzpg4)" fill-opacity=".5" opacity=".5"/>
+</svg>
+<text x="1090" y="252" font-size="21" fill="#1b1b1b" text-anchor="middle" font-weight="600">Entra ID</text>
+<text x="1090" y="274" font-size="17" fill="#5a5a5a" text-anchor="middle">Identity provider</text>
+<svg x="124.0" y="526.0" width="88" height="88" viewBox="0 0 24 24" fill="#003545"><path d="M23.157 4.412c-.676.284-.79.31-1.673.372-.65.045-.757.057-1.212.209-.75.246-1.395.75-2.02 1.59-.296.398-1.249 1.913-1.249 1.988 0 .057-.65.998-.915 1.32-.574.713-1.08 1.079-2.14 1.59-.77.36-1.224.524-4.102 1.477-1.073.353-2.133.738-2.367.864-.852.449-1.515 1.036-2.203 1.938-1.003 1.32-.972 1.313-3.042.947a12.264 12.264 0 00-.675-.063c-.644-.05-1.023.044-1.332.334L0 17.193l.177.088c.094.05.353.234.561.398.215.17.461.347.55.391.088.044.17.088.183.101.012.013-.089.17-.228.353-.435.581-.593.871-.574 1.048.019.164.032.17.43.17.517-.006.826-.056 1.261-.208.65-.233 2.058-.94 2.784-1.4.776-.5 1.717-.998 1.956-1.042.082-.02.354-.07.594-.114.58-.107 1.464-.095 2.587.05.108.013.373.045.6.064.227.025.43.057.454.076.026.012.474.037.998.056.934.026 1.104.007 1.3-.189.126-.133.385-.631.498-.985.209-.643.417-.921.366-.492-.113.966-.322 1.692-.713 2.411-.259.499-.663 1.092-.934 1.395-.322.347-.315.36.088.315.619-.063 1.471-.397 2.096-.82.827-.562 1.647-1.691 2.19-3.03.107-.27.22-.22.183.083-.013.094-.038.315-.057.498l-.031.328.353-.202c.833-.48 1.414-1.262 2.127-2.884.227-.518.877-2.922 1.073-3.976a9.64 9.64 0 01.271-1.042c.127-.429.196-.555.48-.858.183-.19.625-.555.978-.808.72-.505.953-.75 1.187-1.205.208-.417.284-1.13.132-1.357-.132-.202-.284-.196-.763.006Z"/></svg>
+<text x="168" y="640" font-size="21" fill="#1b1b1b" text-anchor="middle" font-weight="600">MariaDB</text>
+<svg x="402.0" y="526.0" width="88" height="88" viewBox="0 0 24 24" fill="#21759b"><path d="M21.469 6.825c.84 1.537 1.318 3.3 1.318 5.175 0 3.979-2.156 7.456-5.363 9.325l3.295-9.527c.615-1.54.82-2.771.82-3.864 0-.405-.026-.78-.07-1.11m-7.981.105c.647-.03 1.232-.105 1.232-.105.582-.075.514-.93-.067-.899 0 0-1.755.135-2.88.135-1.064 0-2.85-.15-2.85-.15-.585-.03-.661.855-.075.885 0 0 .54.061 1.125.09l1.68 4.605-2.37 7.08L5.354 6.9c.649-.03 1.234-.1 1.234-.1.585-.075.516-.93-.065-.896 0 0-1.746.138-2.874.138-.2 0-.438-.008-.69-.015C4.911 3.15 8.235 1.215 12 1.215c2.809 0 5.365 1.072 7.286 2.833-.046-.003-.091-.009-.141-.009-1.06 0-1.812.923-1.812 1.914 0 .89.513 1.643 1.06 2.531.411.72.89 1.643.89 2.977 0 .915-.354 1.994-.821 3.479l-1.075 3.585-3.9-11.61.001.014zM12 22.784c-1.059 0-2.081-.153-3.048-.437l3.237-9.406 3.315 9.087c.024.053.05.101.078.149-1.12.393-2.325.609-3.582.609M1.211 12c0-1.564.336-3.05.935-4.39L7.29 21.709C3.694 19.96 1.212 16.271 1.211 12M12 0C5.385 0 0 5.385 0 12s5.385 12 12 12 12-5.385 12-12S18.615 0 12 0"/></svg>
+<text x="446" y="640" font-size="21" fill="#1b1b1b" text-anchor="middle" font-weight="600">WordPress</text>
+<text x="446" y="662" font-size="17" fill="#5a5a5a" text-anchor="middle">Service provider</text>
+<svg x="864.0" y="382.0" width="88" height="88" viewBox="0 0 16.356203 18" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<defs>
+		<linearGradient id="i8as2gg1">
+			<stop offset=".22" stop-color="#32d4f5"/>
+			<stop offset="1" stop-color="#198ab3"/>
+		</linearGradient>
+		<linearGradient id="i8as2gg2" x1="9" y1="6.88" x2="9" y2="20.450001" gradientUnits="userSpaceOnUse" xlink:href="#i8as2gg1"/>
+		<linearGradient id="i8as2gg3" x1="8.61" y1="-.4" x2="9.6" y2="11.92" gradientUnits="userSpaceOnUse" xlink:href="#i8as2gg1"/>
+	</defs>
+	<path d="m14.898453 18a1.45 1.45 0 0 0 1.45-1.45.47.47 0 0 0 0-.17c-.58-4.57-3.17-8.29-8.17-8.29-5 0-7.66 3.15-8.17 8.3A1.46 1.46 0 0 0 1.3184528 18Z" fill="url(#i8as2gg2)"/>
+	<path d="m8.1784528 9.17a4.59 4.59 0 0 1-2.48-.73l2.48 6.42 2.44-6.38A4.53 4.53 0 0 1 8.1784528 9.17Z" opacity=".8" fill="#fff"/>
+	<circle cx="8.1884527" cy="4.58" r="4.58" fill="url(#i8as2gg3)"/>
+</svg>
+<text x="908" y="496" font-size="21" fill="#1b1b1b" text-anchor="middle" font-weight="600">Administrator</text>
+<svg x="1046.0" y="526.0" width="88" height="88" viewBox="0 0 16.356203 18" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<defs>
+		<linearGradient id="i9as2gg1">
+			<stop offset=".22" stop-color="#32d4f5"/>
+			<stop offset="1" stop-color="#198ab3"/>
+		</linearGradient>
+		<linearGradient id="i9as2gg2" x1="9" y1="6.88" x2="9" y2="20.450001" gradientUnits="userSpaceOnUse" xlink:href="#i9as2gg1"/>
+		<linearGradient id="i9as2gg3" x1="8.61" y1="-.4" x2="9.6" y2="11.92" gradientUnits="userSpaceOnUse" xlink:href="#i9as2gg1"/>
+	</defs>
+	<path d="m14.898453 18a1.45 1.45 0 0 0 1.45-1.45.47.47 0 0 0 0-.17c-.58-4.57-3.17-8.29-8.17-8.29-5 0-7.66 3.15-8.17 8.3A1.46 1.46 0 0 0 1.3184528 18Z" fill="url(#i9as2gg2)"/>
+	<path d="m8.1784528 9.17a4.59 4.59 0 0 1-2.48-.73l2.48 6.42 2.44-6.38A4.53 4.53 0 0 1 8.1784528 9.17Z" opacity=".8" fill="#fff"/>
+	<circle cx="8.1884527" cy="4.58" r="4.58" fill="url(#i9as2gg3)"/>
+</svg>
+<text x="1090" y="640" font-size="21" fill="#1b1b1b" text-anchor="middle" font-weight="600">Employee</text>
+<path d="M222 194H392" fill="none" stroke="#444444" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<path d="M500 194H1034" fill="none" stroke="#444444" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<circle cx="760" cy="194" r="18" fill="#64748b"/>
+<text x="760" y="200.5" font-size="19" fill="#fff" text-anchor="middle" font-weight="600">A</text>
+<text x="760" y="163" font-size="19" fill="#1b1b1b" text-anchor="middle" font-weight="600">Password hash sync</text>
+<path d="M856 426H596" fill="none" stroke="#444444" stroke-width="2.5"/>
+<path d="M596 427V262H566" fill="none" stroke="#444444" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M596 425V508H566" fill="none" stroke="#444444" stroke-width="2.5" marker-end="url(#a)"/>
+<circle cx="596" cy="426" r="5.5" fill="#444444"/>
+<text x="720" y="453" font-size="19" fill="#1b1b1b" text-anchor="middle" font-weight="600">Administration</text>
+<path d="M1036 546H500" fill="none" stroke="#444444" stroke-width="2.5" marker-end="url(#a)"/>
+<circle cx="720" cy="546" r="18" fill="#0067b8"/>
+<text x="720" y="552.5" font-size="19" fill="#fff" text-anchor="middle" font-weight="600">1</text>
+<text x="720" y="517" font-size="19" fill="#1b1b1b" text-anchor="middle" font-weight="600">App request</text>
+<path d="M1036 594H500" fill="none" stroke="#444444" stroke-width="2.5" marker-end="url(#a)"/>
+<circle cx="720" cy="594" r="18" fill="#0067b8"/>
+<text x="720" y="600.5" font-size="19" fill="#fff" text-anchor="middle" font-weight="600">4</text>
+<text x="720" y="635" font-size="19" fill="#1b1b1b" text-anchor="middle" font-weight="600">Assertion POST</text>
+<path d="M1068 516V292" fill="none" stroke="#444444" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M1112 288V511" fill="none" stroke="#444444" stroke-width="2.5" marker-end="url(#a)"/>
+<circle cx="1068" cy="331" r="18" fill="#0067b8"/>
+<text x="1068" y="337.5" font-size="19" fill="#fff" text-anchor="middle" font-weight="600">2</text>
+<circle cx="1112" cy="331" r="18" fill="#0067b8"/>
+<text x="1112" y="337.5" font-size="19" fill="#fff" text-anchor="middle" font-weight="600">3</text>
+<text x="1042" y="337" font-size="19" fill="#1b1b1b" text-anchor="end" font-weight="600">SAML request</text>
+<text x="1138" y="337" font-size="19" fill="#1b1b1b" text-anchor="start" font-weight="600">SAML assertion</text>
+<path d="M392 570H222" fill="none" stroke="#444444" stroke-width="2.5" marker-end="url(#a)"/>
+<circle cx="48" cy="730" r="18" fill="#0067b8"/>
+<text x="48" y="736.5" font-size="19" fill="#fff" text-anchor="middle" font-weight="600">1</text>
+<text x="76" y="736" font-size="18" fill="#5a5a5a" text-anchor="start">Sign-in step</text>
+<path d="M206 730H256" fill="none" stroke="#444444" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="268" y="736" font-size="18" fill="#5a5a5a" text-anchor="start">Traffic</text>
+<path d="M362 730H412" fill="none" stroke="#444444" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<text x="424" y="736" font-size="18" fill="#5a5a5a" text-anchor="start">Sync</text>
+<rect x="500" y="718" width="36" height="24" rx="6" fill="#f5f7fa" stroke="#9aa5b4" stroke-width="2"/>
+<text x="546" y="736" font-size="18" fill="#5a5a5a" text-anchor="start">Boundary</text>
+<rect x="658" y="718" width="36" height="24" fill="#fff" stroke="#64748b" stroke-width="2"/>
+<text x="704" y="736" font-size="18" fill="#5a5a5a" text-anchor="start">Server</text>
+<rect x="796" y="718" width="36" height="24" rx="6" fill="#e3f4f1" stroke="#0f766e" stroke-width="2"/>
+<text x="842" y="736" font-size="18" fill="#5a5a5a" text-anchor="start">VPN</text>
+</svg>

@@ -1,43 +1,118 @@
-# Hybrid Identity and Access Management Lab
+# Hybrid Identity Lab
 
-On-premises Active Directory (`lab.local`) built, hardened, and documented as the foundation for a hybrid identity environment with Microsoft Entra ID.
+**How can a company let employees use one account for both its private office network and its cloud apps, while controlling who gets into what?**
 
-![Hybrid IAM Lab topology](diagrams/hybrid-iam-lab.png)
+Many companies keep staff accounts in a directory on their own servers, but also use apps that rely on cloud sign-in. Without a link between the two, people juggle extra passwords, and IT has to remember to remove a leaver's access in several places.
 
-## Current state
+This project builds that link for a small simulated company. An account created on the private network is copied to Microsoft's cloud, where it can open a web app **without a separate password for that app**.
 
-| Area | Status |
-|---|---|
-| Physical lab LAN (TL-SG108E switch, DC01 on OptiPlex) | Built |
-| AD DS and DNS for `lab.local` | Built |
-| Tiered OU model (Tier 0 / 1 / 2) | Built |
-| 50 users, AGDLP groups, 8 department SMB shares | Built |
-| Windows LAPS, audit logging, Tier-0 isolation GPO | Built |
-| NetBird access to HackUCF OpenStack | Built |
-| Entra Connect Sync (PHS + Seamless SSO) | Planned |
-| Conditional Access and MFA | Planned |
-| Privileged Identity Management | Planned |
-| Microsoft Sentinel detections | Planned |
-| DC rebuild on OpenStack (Terraform + `bootstrap/rebuild.ps1`) | Built |
+## How it works
 
-## Roadmap
+![Architecture: accounts sync from Active Directory to Entra ID, and an employee uses one sign-in to open WordPress](diagrams/architecture.svg)
 
-1. **Phase 0:** On-prem AD foundation (done)
-2. **Phase 1:** Hybrid sync to Entra ID, break-glass accounts
-3. **Phase 2:** Conditional Access and MFA
-4. **Phase 3:** PIM, just-in-time admin access
-5. **Phase 4:** Identity Protection and Sentinel detections
-6. **Phase 5:** Simulated attacks (password spray, privilege escalation) and detection
-7. **Phase 6:** Automation with Graph PowerShell and Terraform
+**In the background (A):** IT manages employees in Active Directory, the company's staff directory. Accounts are copied on a schedule to Entra ID, Microsoft's cloud sign-in service.
 
-## Repository layout
+**When an employee opens the app (1 to 4):**
+
+1. **App request.** The employee opens WordPress over the company VPN.
+2. **SAML request.** WordPress sends the browser to Entra ID, where the employee signs in with their work account.
+3. **SAML assertion.** Entra ID issues a digitally signed pass, but only if that person has been given access to the app.
+4. **Assertion POST.** The browser hands the pass to WordPress, which checks the signature and lets them in. WordPress never sees their password.
+
+Think of a hotel: the front desk checks your ID once and gives you a key card. The doors trust the card, so they never need to see your ID.
+
+## What happens when someone opens the app
+
+```mermaid
+sequenceDiagram
+    actor E as Employee's browser
+    participant W as WordPress
+    participant M as Entra ID
+    E->>W: Open the app
+    W-->>E: Go and sign in with Entra ID
+    E->>M: Sign in with work account
+    alt Has been given access
+        M-->>E: Here is your signed pass
+        E->>W: Show the pass
+        W->>W: Check the signature
+        W-->>E: Welcome in
+    else Has not been given access
+        M-->>E: Access denied
+    end
+```
+
+WordPress and Entra ID never contact each other directly during sign-in. The browser carries every message, which is why the app can stay on a private network and still use cloud sign-in.
+
+## What is built
+
+| Capability | Why it matters | Status |
+| --- | --- | --- |
+| Company directory with 52 users, 34 groups and 8 file shares | One place to manage people and their access | ✅ Built |
+| Separate admin tiers | Helps stop one stolen login from exposing everything | ✅ Built |
+| Managed local admin passwords (Windows LAPS) | Computers don't share one admin password | ✅ Built |
+| Account sync to the cloud | Employees keep one account and password | ✅ Built |
+| Single sign-on to WordPress | No separate app password, and access is granted per person | ✅ Built |
+| Secret scanning before each commit and after each push | Catches leaked passwords and keys | ✅ Built |
+| Conditional Access | Sign-in rules based on risk, such as requiring a second step | 🔜 Planned |
+| Privileged Identity Management | Admin rights only when needed, for a limited time | 🔜 Planned |
+| Attack simulation and detection | Tests whether the defenses work | 🔜 Planned |
+
+## Plain-English glossary
+
+| Term | Meaning |
+| --- | --- |
+| **Active Directory (AD)** | The directory of users, groups and computers on a company's own network |
+| **Microsoft Entra ID** | Microsoft's cloud service for accounts and sign-in |
+| **Hybrid identity** | The same account working on the private network and in the cloud |
+| **Single sign-on (SSO)** | Signing in once to reach several apps |
+| **SAML** | The standard format for the "signed pass" in this project |
+| **Terraform** | A tool that creates servers from code, so the setup is repeatable |
+
+---
+
+## For engineers
+
+**Background sync:** Entra Connect Sync reads `lab.local` and sends the in-scope accounts and password hashes to Entra ID over outbound HTTPS.
+
+**Sign-in:**
+
+1. The browser requests WordPress, which replies with a redirect to Entra ID.
+2. The browser carries the `SAMLRequest` to Entra ID, where the user signs in.
+3. Entra ID checks the app assignment and returns a signed `SAMLResponse` to the browser.
+4. The browser posts it to the Assertion Consumer Service (ACS) URL. The WP SAML Auth plugin verifies the signature against Entra ID's certificate and starts a session.
+
+| Layer | Implementation |
+| --- | --- |
+| Infrastructure | Two VMs and their security groups on OpenStack, defined in Terraform; access over NetBird |
+| Directory | `lab.local` on Windows Server 2022: tiered OUs, AGDLP groups, 4 GPOs, audit policy, Windows LAPS |
+| Sync | Entra Connect Sync with password hash sync, filtered to the Employees and Groups OUs. It shares the domain controller to save lab resources; production would use a dedicated server |
+| Application | WordPress on Ubuntu 24.04 with nginx, PHP-FPM and MariaDB |
+| SSO | SP-initiated SAML 2.0 through a custom Entra enterprise app with assignment required |
+| Secret scanning | gitleaks: staged changes in a pre-commit hook, full history in GitHub Actions |
+
+### Repository layout
 
 ```
-diagrams/   Topology diagram (PNG, SVG, editable Excalidraw) and the script that generates it
-openstack/  Terraform for the DC on HackUCF OpenStack (PCV2)
-terraform/  Terraform for Entra ID users and groups
-bootstrap/  AD rebuild scripts (export/ is gitignored)
+.github/workflows/  Secret scan that runs on every push and pull request
+bootstrap/          PowerShell that rebuilds the AD domain from an export (export not included)
+diagrams/           Architecture diagram (SVG)
+openstack/          Terraform for the servers and their firewall rules
+terraform/          Early Entra ID draft: never applied, being reworked
+NEXT_STEPS.md       Working checklist, decisions and lessons learned
 ```
+
+### Deploy the servers
+
+This needs access to the HackUCF OpenStack project and an OpenStack `clouds.yaml`, kept outside the repo.
+
+```sh
+cd openstack
+terraform init
+terraform plan
+terraform apply
+```
+
+Terraform creates the servers only. The directory is restored with `bootstrap/rebuild.ps1`; Entra Connect and WordPress were set up by hand.
 
 ## Author
 
