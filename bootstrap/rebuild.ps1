@@ -6,8 +6,11 @@
 
 .DESCRIPTION
     Recreates OUs, groups, users, memberships, SMB shares + NTFS ACLs, GPOs and
-    links, audit policy and Windows LAPS permissions. Safe to re-run: existing
-    objects are skipped.
+    links, audit policy and Windows LAPS permissions.
+
+    Intended for a fresh DC. On a re-run, existing AD objects are skipped, but
+    GPOs are re-imported, share permissions are reset and the password policy
+    is reapplied, so later changes to those are overwritten.
 
 .EXAMPLE
     .\rebuild.ps1 -ExportPath C:\rebuild\dc01-20261025-1721

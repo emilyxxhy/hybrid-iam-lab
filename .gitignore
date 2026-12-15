@@ -7,3 +7,6 @@ bootstrap/export/
 *.log
 .DS_Store
 clouds.yaml
+.claude/skills/doc/.last_run
+CLAUDE.md
+NEXT_STEPS.local.md
