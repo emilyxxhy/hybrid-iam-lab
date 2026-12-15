@@ -97,7 +97,6 @@ WordPress and Entra ID never contact each other directly during sign-in. The bro
 bootstrap/          PowerShell that rebuilds the AD domain from an export (export not included)
 diagrams/           Architecture diagram (SVG)
 openstack/          Terraform for the servers and their firewall rules
-terraform/          Early Entra ID draft: never applied, being reworked
 NEXT_STEPS.md       Working checklist, decisions and lessons learned
 ```
 
