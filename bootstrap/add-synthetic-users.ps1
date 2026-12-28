@@ -46,6 +46,11 @@ $members = @{}
 foreach ($r in $rows) {
     foreach ($g in Get-GroupNames $r) { $members[$g] = @($members[$g]) + $r.SamAccountName | Where-Object { $_ } }
 }
+# Only these groups may come from a CSV, so a bad file can't create an admin
+$allowed = 'G-Engineering', 'G-Sales', 'G-Finance', 'G-Marketing', 'G-HumanResources', 'G-DataScience', 'G-IT', 'G-Security',
+    'G-Interns', 'G-Interns-Engineering', 'G-Interns-Sales', 'G-Interns-Marketing', 'G-Interns-DataScience'
+$blocked = @($members.Keys | Where-Object { $_ -notin $allowed })
+if ($blocked) { throw "Groups not allowed: $($blocked -join ', ')" }
 $members.Keys | ForEach-Object { Get-ADGroup $_ | Out-Null }   # stop here if a group is missing
 $todo = @($rows | Where-Object { -not $byId.ContainsKey($_.EmployeeID) })
 $conflicts = @($todo | Where-Object {
@@ -69,5 +74,10 @@ foreach ($r in $todo) {
         -ChangePasswordAtLogon $true -Enabled $true
 }
 # Membership comes from the CSV, so a re-run also repairs a half-finished run
-foreach ($g in $members.Keys) { Add-ADGroupMember $g -Members $members[$g] }
-"CREATED: $($todo.Count)"
+$added = 0
+foreach ($g in $members.Keys) {
+    $already = @((Get-ADGroupMember $g).SamAccountName)
+    $new = @($members[$g] | Where-Object { $_ -notin $already })
+    if ($new) { Add-ADGroupMember $g -Members $new; $added += $new.Count }
+}
+"CREATED: $($todo.Count)  MEMBERSHIPS ADDED: $added"

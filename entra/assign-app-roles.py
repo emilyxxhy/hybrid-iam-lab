@@ -97,7 +97,8 @@ if not APPLY:
     sys.exit()
 
 with ThreadPoolExecutor(4) as pool:
+    # Remove first: if this stops halfway, people have too little access, not too much.
+    list(pool.map(lambda i: call("DELETE", f"/servicePrincipals/{sp['id']}/appRoleAssignedTo/{i}"), drop))
     list(pool.map(lambda x: call("POST", f"/servicePrincipals/{sp['id']}/appRoleAssignedTo", {
         "principalId": x[0], "resourceId": sp["id"], "appRoleId": have[x[1]]}), add))
-    list(pool.map(lambda i: call("DELETE", f"/servicePrincipals/{sp['id']}/appRoleAssignedTo/{i}"), drop))
 print("DONE")
