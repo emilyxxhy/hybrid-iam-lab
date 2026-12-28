@@ -1,0 +1,21 @@
+EmployeeID,GivenName,Surname,SamAccountName,Department,Title,Groups,LastDay
+INT-0001,Jose,Hossain,jhossain,Engineering,Engineering Intern,G-Interns;G-Interns-Engineering,2027-05-07
+INT-0002,Willa,Ito,wito,Engineering,Engineering Intern,G-Interns;G-Interns-Engineering,2027-05-07
+INT-0003,Cody,Lam,clam,Engineering,Engineering Intern,G-Interns;G-Interns-Engineering,2027-05-07
+INT-0004,Mina,Owens,mowens,Engineering,Engineering Intern,G-Interns;G-Interns-Engineering,2027-05-07
+INT-0005,Aiden,Wolfe,awolfe,Engineering,Engineering Intern,G-Interns;G-Interns-Engineering,2027-05-07
+INT-0006,Iris,Bauer,ibauer,Sales,Sales Intern,G-Interns;G-Interns-Sales,2027-05-07
+INT-0007,Gia,Acosta,gacosta,Sales,Sales Intern,G-Interns;G-Interns-Sales,2027-05-07
+INT-0008,Rhea,Cho,rcho,Sales,Sales Intern,G-Interns;G-Interns-Sales,2027-05-07
+INT-0009,Luis,Vega,lvega,Marketing,Marketing Intern,G-Interns;G-Interns-Marketing,2027-05-07
+INT-0010,Dana,Ellis,dellis,Marketing,Marketing Intern,G-Interns;G-Interns-Marketing,2027-05-07
+INT-0011,Sami,Dinh,sdinh,Marketing,Marketing Intern,G-Interns;G-Interns-Marketing,2027-05-07
+INT-0012,Bella,Tate,btate,Data Science,Data Science Intern,G-Interns;G-Interns-DataScience,2027-05-07
+INT-0013,Kira,Grant,kgrant,Data Science,Data Science Intern,G-Interns;G-Interns-DataScience,2027-05-07
+INT-0014,Nico,Fuentes,nfuentes,Data Science,Data Science Intern,G-Interns;G-Interns-DataScience,2027-05-07
+INT-0015,Farah,Rahman,frahman,Finance,Finance Intern,G-Interns,2027-05-07
+INT-0016,Olive,Klein,oklein,Finance,Finance Intern,G-Interns,2027-05-07
+INT-0017,Hung,Pierce,hpierce,IT,IT Intern,G-Interns,2027-05-07
+INT-0018,Zane,Moreno,zmoreno,IT,IT Intern,G-Interns,2027-05-07
+INT-0019,Eli,Joshi,ejoshi,Human Resources,Human Resources Intern,G-Interns,2027-05-07
+INT-0020,Tessa,Nair,tnair,Security,Security Intern,G-Interns,2027-05-07
