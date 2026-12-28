@@ -25,7 +25,15 @@ _Last updated: 2026-12-28_
   - [x] Tier 0 Isolation GPO linked to `OU=Workstations` (2026-12-28). Not tested: 0 computers in the OU
   - [x] lockout: 10 bad passwords, 10 minutes (2026-12-28). Tradeoff: someone can lock a user out on purpose, but it clears itself
   - [x] recreate the WordPress enterprise app, test SSO (2026-12-28): assignment required, `anguyen` signed in, unsigned forged SAML response rejected (`No Signature found`)
-  - [ ] on the new tenant: unassigned user refused, then the disabled-user demo (on video)
+  - [x] on the new tenant: unassigned user refused with AADSTS50105 (2026-12-28, screenshot taken)
+  - [ ] on the new tenant: disabled-user demo (on video)
+  - [x] 300 synthetic employees added with `bootstrap/add-synthetic-users.ps1` (2026-12-28): created in AD, 8 departments, synced to Entra. 342 employees in total
+  - [x] 20 synthetic interns (2026-12-28): `G-Interns` for everyone; read-only department share for Engineering, Sales, Marketing and Data Science; no share for IT, Security, Finance and HR. AD accounts expire after 2027-05-07
+  - [ ] later: scheduled script that disables expired accounts. AD expiry doesn't sync to Entra, so an expired intern could still sign in to cloud apps
+  - [x] Entra app roles set the WordPress role (2026-12-28): `G-Marketing` → Editor (39), `G-Interns` → Subscriber (20). Hook tests pass
+  - [ ] real sign-ins: one Marketing employee lands as Editor, one intern as Subscriber
+  - Known gap: Entra ID Free can't assign groups to apps, so re-run `entra/assign-app-roles.py` after group changes. The WordPress role updates at the next login, not right away
+  - **Parked 2026-12-28** (my call, Phase 1 starts first): emergency WordPress admin login check, disabled-user demo, 3-minute video, README screenshots. Phase 0 isn't done until these exist.
 
 ## Up next (in order)
 
