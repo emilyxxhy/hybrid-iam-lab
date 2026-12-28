@@ -47,15 +47,37 @@ WordPress and Entra ID never contact each other directly during sign-in. The bro
 
 | Capability | Why it matters | Status |
 | --- | --- | --- |
-| Company directory with 52 users, 34 groups and 8 file shares | One place to manage people and their access | ✅ Built |
-| Separate admin tiers | Helps stop one stolen login from exposing everything | ✅ Built |
-| Managed local admin passwords (Windows LAPS) | Computers don't share one admin password | ✅ Built |
+| Company directory with 52 made-up users, 34 groups and 8 file shares | One place to manage people and their access | ✅ Built |
+| Separate admin tiers | Helps stop one stolen login from exposing everything | 🟡 Configured, not tested: no workstations in the lab yet |
+| Managed local admin passwords (Windows LAPS) | Computers don't share one admin password | 🟡 Configured, not tested: no workstations in the lab yet |
 | Account sync to the cloud | Employees keep one account and password | ✅ Built |
 | Single sign-on to WordPress | No separate app password, and access is granted per person | ✅ Built |
+| Cutting off a leaver by disabling one account | Access ends without editing each app | 🔜 Next: demo and video |
 | Secret scanning before each commit and after each push | Catches leaked passwords and keys | ✅ Built |
 | Conditional Access | Sign-in rules based on risk, such as requiring a second step | 🔜 Planned |
 | Privileged Identity Management | Admin rights only when needed, for a limited time | 🔜 Planned |
 | Attack simulation and detection | Tests whether the defenses work | 🔜 Planned |
+
+## What I tested
+
+Last checked on 2026-12-28, after rebuilding the domain controller.
+
+| Test | Result |
+| --- | --- |
+| Sync scope: only the Employees and Groups OUs leave the private network | 42 users and 25 groups synced, no privileged accounts |
+| A synced user signs in to Microsoft with a password set only in AD | Signed in |
+| The same user opens WordPress through SSO | Signed in, as a basic Subscriber |
+| A forged SAML response with no signature is sent to WordPress | Rejected: `No Signature found` |
+| A synced user who isn't assigned to the app tries to sign in | Refused with `AADSTS50105` (tested 2026-12-15, before the rebuild) |
+
+## Mistakes I made
+
+| Mistake | What happened | What I do now |
+| --- | --- | --- |
+| Synced the whole domain, including admin accounts | Privileged accounts were copied to the cloud, which breaks least privilege | Sync only two OUs, and review the export list in staging mode before anything is sent |
+| Lost the domain controller's admin password | Had to build a replacement server | Rebuilt the directory from a script. Admin passwords belong in a password manager |
+| Checked SAML signatures with a certificate fingerprint | Every sign-in failed with `Signature validation failed` | Give WordPress Entra ID's full signing certificate |
+| Ran the Entra Connect wizard with a guest account | Setup failed because the sign-in went to the wrong tenant | Use an admin account that belongs to the target tenant |
 
 ## Plain-English glossary
 
@@ -83,8 +105,8 @@ WordPress and Entra ID never contact each other directly during sign-in. The bro
 
 | Layer | Implementation |
 | --- | --- |
-| Infrastructure | Two VMs and their security groups on OpenStack, defined in Terraform; access over NetBird |
-| Directory | `lab.local` on Windows Server 2022: tiered OUs, AGDLP groups, 4 GPOs, audit policy, Windows LAPS |
+| Infrastructure | A domain controller and a web server on OpenStack, with their security groups, defined in Terraform; access over NetBird. The retired domain controller is kept shut off as a fallback |
+| Directory | `lab.local` on Windows Server 2022: tiered OUs, AGDLP groups, 4 GPOs, account lockout, audit policy, Windows LAPS |
 | Sync | Entra Connect Sync with password hash sync, filtered to the Employees and Groups OUs. It shares the domain controller to save lab resources; production would use a dedicated server |
 | Application | WordPress on Ubuntu 24.04 with nginx, PHP-FPM and MariaDB |
 | SSO | SP-initiated SAML 2.0 through a custom Entra enterprise app with assignment required |
