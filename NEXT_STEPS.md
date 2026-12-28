@@ -3,7 +3,7 @@
 Living checklist for the lab. Updated at the end of every working session.
 Full plan and reasoning: the Hybrid IAM playbook (kept outside this repo).
 
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-28_
 
 ## Where things stand
 
@@ -17,14 +17,15 @@ _Last updated: 2026-12-24_
   - [x] promoted `lab.local`, ran `bootstrap/rebuild.ps1`; users, groups, memberships, shares, GPOs checked against the export
   - [x] UPN suffix added, 42 employees moved to it
   - [x] Windows Update + reboot (3 updates, no reboot pending); AD services, SYSVOL and NETLOGON OK
-  - [ ] `dcdiag /q` clean: only `DFSREvent` failed, from DFSR warnings logged before the last reboot; re-run once they're 24 h old
+  - [x] `dcdiag /q` clean (2026-12-28)
   - [x] Windows LAPS: schema extended, computer self-write and `G-IT` read set on `OU=Workstations`, `LAPS Policy` linked. Not tested yet: 0 computers in the OU
-  - [ ] Entra Connect (Employees + Groups OUs only), first synced sign-in as `anguyen`
+  - [x] Entra Connect (Employees + Groups OUs only), first synced sign-in as `anguyen` (2026-12-28): 42 users + 25 groups exported, 0 pending
     - [x] installer 2.6.92.0 copied to DC02 (Microsoft signature valid, SHA-256 matches)
-    - [ ] wizard over RDP: Customize → no optional components → password hash sync, SSO off → `sync-admin` sign-in → check the OU filter before Install
-  - [ ] the Tier 0 Isolation GPO exists but isn't linked (same in the export); link it or fix the README claim
-  - [ ] lockout threshold is 0 (never locks); pick a value
-  - [ ] recreate the WordPress enterprise app, test SSO
+    - [x] wizard over RDP; installed in staging mode first, export list reviewed (no privileged accounts), then staging turned off
+  - [x] Tier 0 Isolation GPO linked to `OU=Workstations` (2026-12-28). Not tested: 0 computers in the OU
+  - [x] lockout: 10 bad passwords, 10 minutes (2026-12-28). Tradeoff: someone can lock a user out on purpose, but it clears itself
+  - [x] recreate the WordPress enterprise app, test SSO (2026-12-28): assignment required, `anguyen` signed in, unsigned forged SAML response rejected (`No Signature found`)
+  - [ ] on the new tenant: unassigned user refused, then the disabled-user demo (on video)
 
 ## Up next (in order)
 
@@ -38,7 +39,7 @@ _Last updated: 2026-12-24_
 3. [x] **Create a personal Entra tenant** _(done 2026-10-28)_
 4. [ ] **DC01 prep for sync:**
    - [ ] add the UPN suffix `<name>.onmicrosoft.com` to the forest
-   - [ ] set the lockout threshold and record the tradeoff
+   - [x] set the lockout threshold and record the tradeoff
    - [ ] re-run `dcdiag /q`; the post-update reboot noise should be gone
 5. [ ] **Phase 1:** Entra Connect Sync with password hash sync → first synced user signs in. Emergency-access accounts are still to be designed.
    - [x] Entra Connect Sync installed 2026-10-29, filtered to the Employees and Groups OUs; 42 employees given the tenant UPN suffix
