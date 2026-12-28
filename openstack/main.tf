@@ -40,4 +40,23 @@ resource "openstack_compute_instance_v2" "dc" {
   network {
     name = "External Network"
   }
+
+  # Retired 2026-12-21 (admin password lost). Kept as a fallback, do not delete.
+  power_state = "shutoff"
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [image_name]
+  }
+}
+# Replacement DC. The old lab-dc01 stays (shut off) until this one is verified.
+resource "openstack_compute_instance_v2" "dc02" {
+  name            = "lab-dc02"
+  image_name      = "Windows Server 2022 Standard"
+  flavor_name     = "m1.xlarge"
+  security_groups = [openstack_networking_secgroup_v2.dc.name]
+
+  network {
+    name = "External Network"
+  }
 }
