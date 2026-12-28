@@ -59,4 +59,11 @@ resource "openstack_compute_instance_v2" "dc02" {
   network {
     name = "External Network"
   }
+
+  # The live domain controller. Without this, an image rename could make
+  # Terraform replace the VM and destroy the directory.
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [image_name]
+  }
 }
