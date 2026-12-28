@@ -52,7 +52,7 @@ WordPress and Entra ID never contact each other directly during sign-in. The bro
 | Managed local admin passwords (Windows LAPS) | Computers don't share one admin password | 🟡 Configured, not tested: no workstations in the lab yet |
 | Account sync to the cloud | Employees keep one account and password | ✅ Built |
 | Single sign-on to WordPress | No separate app password, and access is granted per person | ✅ Built |
-| Cutting off a leaver by disabling one account | Access ends without editing each app | 🔜 Next: demo and video |
+| Cutting off a leaver by disabling one account | Blocks new sign-ins without editing each app. A WordPress session that is already open can last until it expires | 🔜 Next: demo and video |
 | Different access by job (Marketing edits, interns read) | People get what their job needs and no more | 🟡 Built and tested with made-up claims; real sign-in test next |
 | Secret scanning before each commit and after each push | Catches leaked passwords and keys | ✅ Built |
 | Conditional Access | Sign-in rules based on risk, such as requiring a second step | 🔜 Planned |
