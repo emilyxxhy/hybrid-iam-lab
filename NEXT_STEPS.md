@@ -3,13 +3,37 @@
 Living checklist for the lab. Updated at the end of every working session.
 Full plan and reasoning: the Hybrid IAM playbook (kept outside this repo).
 
-_Last updated: 2026-12-14_
+_Last updated: 2026-12-28_
 
 ## Where things stand
 
 - **Phase 0 done.** DC01 runs Windows Server 2022 on HackUCF OpenStack (`openstack/`), reachable over NetBird by RDP and SSH. `lab.local` was restored with `bootstrap/rebuild.ps1` (52 users, 34 groups, 8 shares, 4 GPOs, password and audit policy). Windows LAPS works, and `G-IT` can read passwords on `OU=Workstations`.
 - The old OptiPlex DC01 is retired from the lab. Make sure it no longer runs `lab.local`.
 - **Entra ID is connected.** Entra Connect Sync runs against a tenant provided by a mentor, with password hash sync. A separate personal tenant also exists and has no sync.
+
+- **Rebuild in progress (2026-12-21).** The DC01 admin password was lost, so `lab-dc02` replaces it and sync moves to the personal tenant. Everything below that is ticked for DC01, sync and SSO must be verified again on the new setup.
+  - [x] native sync admin created in the personal tenant
+  - [x] `terraform apply`: created `lab-dc02`, shut off `lab-dc01` (kept as a fallback)
+  - [x] promoted `lab.local`, ran `bootstrap/rebuild.ps1`; users, groups, memberships, shares, GPOs checked against the export
+  - [x] UPN suffix added, 42 employees moved to it
+  - [x] Windows Update + reboot (3 updates, no reboot pending); AD services, SYSVOL and NETLOGON OK
+  - [x] `dcdiag /q` clean (2026-12-28)
+  - [x] Windows LAPS: schema extended, computer self-write and `G-IT` read set on `OU=Workstations`, `LAPS Policy` linked. Not tested yet: 0 computers in the OU
+  - [x] Entra Connect (Employees + Groups OUs only), first synced sign-in as `anguyen` (2026-12-28): 42 users + 25 groups exported, 0 pending
+    - [x] installer 2.6.92.0 copied to DC02 (Microsoft signature valid, SHA-256 matches)
+    - [x] wizard over RDP; installed in staging mode first, export list reviewed (no privileged accounts), then staging turned off
+  - [x] Tier 0 Isolation GPO linked to `OU=Workstations` (2026-12-28). Not tested: 0 computers in the OU
+  - [x] lockout: 10 bad passwords, 10 minutes (2026-12-28). Tradeoff: someone can lock a user out on purpose, but it clears itself
+  - [x] recreate the WordPress enterprise app, test SSO (2026-12-28): assignment required, `anguyen` signed in, unsigned forged SAML response rejected (`No Signature found`)
+  - [x] on the new tenant: unassigned user refused with AADSTS50105 (2026-12-28, screenshot taken)
+  - [ ] on the new tenant: disabled-user demo (on video)
+  - [x] 300 synthetic employees added with `bootstrap/add-synthetic-users.ps1` (2026-12-28): created in AD, 8 departments, synced to Entra. 342 employees in total
+  - [x] 20 synthetic interns (2026-12-28): `G-Interns` for everyone; read-only department share for Engineering, Sales, Marketing and Data Science; no share for IT, Security, Finance and HR. AD accounts expire after 2027-05-07
+  - [ ] later: scheduled script that disables expired accounts. AD expiry doesn't sync to Entra, so an expired intern could still sign in to cloud apps
+  - [x] Entra app roles set the WordPress role (2026-12-28): `G-Marketing` → Editor (39), `G-Interns` → Subscriber (20). Hook tests pass
+  - [ ] real sign-ins: one Marketing employee lands as Editor, one intern as Subscriber
+  - Known gap: Entra ID Free can't assign groups to apps, so re-run `entra/assign-app-roles.py` after group changes. The WordPress role updates at the next login, not right away
+  - **Parked 2026-12-28** (my call, Phase 1 starts first): emergency WordPress admin login check, disabled-user demo, 3-minute video, README screenshots. Phase 0 isn't done until these exist.
 
 ## Up next (in order)
 
@@ -23,7 +47,7 @@ _Last updated: 2026-12-14_
 3. [x] **Create a personal Entra tenant** _(done 2026-10-28)_
 4. [ ] **DC01 prep for sync:**
    - [ ] add the UPN suffix `<name>.onmicrosoft.com` to the forest
-   - [ ] set the lockout threshold and record the tradeoff
+   - [x] set the lockout threshold and record the tradeoff
    - [ ] re-run `dcdiag /q`; the post-update reboot noise should be gone
 5. [ ] **Phase 1:** Entra Connect Sync with password hash sync → first synced user signs in. Emergency-access accounts are still to be designed.
    - [x] Entra Connect Sync installed 2026-10-29, filtered to the Employees and Groups OUs; 42 employees given the tenant UPN suffix
@@ -41,7 +65,10 @@ _Last updated: 2026-12-14_
    - [x] built 2026-11-18: `lab-wp01` (`openstack/wp.tf`), LEMP by hand, self-signed HTTPS, WP SAML Auth, assignment required
    - [x] **fix "Signature validation failed"**: replace SHA-1 fingerprint with Entra's full Base64 cert (x509 Certificate Path)
    - [x] test SP-initiated sign-in with an assigned user (2026-12-04)
-   - [ ] capture proof that an unassigned user is denied (AADSTS50105)
+   - [x] unassigned synced user denied with AADSTS50105 (2026-12-15, screenshot taken)
+   - [ ] disabled in AD → delta sync → SSO refused; note that an open WordPress session survives (sign in before disabling, and keep that window open)
+   - [ ] README: sync scope and user count match reality, "Mistakes I made" table, screenshots, link to the 3-minute video
+   - [ ] confirm the emergency WordPress admin login works without SSO
    - [ ] later: manage the enterprise app with Terraform (azuread provider)
 7. [ ] **Phase 2–3:** start the **P2 trial only now** (30-day clock) → Conditional Access (report-only first) → PIM.
 
@@ -53,7 +80,12 @@ _Last updated: 2026-12-14_
 
 ## Known gotchas
 
+- Entra Connect Sync is only offered in the Entra admin center now. The old public download link gives 2.4.129.0, which is out of support. Check the version before installing (2.6.84.0 was recalled).
+- The `LAPS Policy` GPO stores its settings under `Software\Microsoft\Policies\LAPS`, not the usual Group Policy path. Windows LAPS reads both, so look in both when checking it.
+- `dcdiag` looks back 24 hours, so warnings from before a reboot still fail `DFSREvent`. Check the event times before chasing it.
+- DC01 has no key pair, so Horizon can't retrieve its admin password. It was typed at the console on first boot; keep it in a password manager.
 - Export errors to lab.local (3) come from synced protected accounts (`adminCount=1`). AdminSDHolder strips inherited ACEs, so the connector account can't write `ms-DS-ConsistencyGuid`. Errors live under `(Get-ADSyncRunStepResult -RunHistoryId ...).SyncErrors`; use `Format-List *` before guessing property names.
+- A Connect Health email saying "Synchronization has stopped for at least 24 hours" can be stale. Check `Get-ADSyncScheduler` and `Get-ADSyncRunProfileResult -NumberRequested 6` first; if runs are recent and `success`, restart `AzureADConnectHealthAgent` only (seen 2026-12-14).
 - Test sign-ins: reset the password in **AD**, not Entra, and clear "change at next logon"; PHS pushes in ~2 min.
 
 - Entra Connect wizard: sign in with a **member** account of the target tenant, never a guest/MSA. A guest gets AADSTS700016 at Configure ("could not configure application-based authentication"); the token goes to the wrong tenant.
