@@ -68,7 +68,7 @@ resource "proxmox_virtual_environment_vm" "app" {
     }
 
     user_account {
-      username = var.admin_user
+      username = "emily" # the only user SSH allows, see site.yml
       keys     = var.ssh_public_keys
     }
   }

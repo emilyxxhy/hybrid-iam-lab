@@ -39,8 +39,11 @@ _Last updated: 2026-12-29_
   - [x] jump VM with a default-deny firewall, and a private network behind it (made by hand)
   - [x] `proxmox/ansible/site.yml`: updates, firewall, SSH lockdown, Docker; second run `changed=0` on a hand-made VM
   - [x] `proxmox/terraform`: limited token, test VM created with `terraform apply`
-  - [ ] run the playbook on the Terraform VM, second run `changed=0`
+  - [x] run the playbook on the Terraform VM, second run `changed=0`
+  - [x] repeatable firewall test (`proxmox/tests/ports.sh`) and CI checks
+  - [ ] keep the Terraform permission when the VM is destroyed (Proxmox deletes it with the VM)
   - [ ] timed rebuild: destroy the test VM, then create and set it up again from code
+  - [ ] make the Mac trust Proxmox's certificate, then remove `insecure = true`
   - [ ] put the jump VM, private network and template in code too
   - [ ] small k3s install with Ansible
 

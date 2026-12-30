@@ -1,0 +1,22 @@
+name: proxmox
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Terraform format and syntax
+        run: |
+          tf() { docker run --rm -v "$PWD:/repo" -w /repo/proxmox/terraform hashicorp/terraform:1.17.3 "$@"; }
+          tf fmt -check
+          tf init -backend=false -input=false -lockfile=readonly
+          tf validate
+      - name: Ansible syntax
+        run: >-
+          pipx run --spec 'ansible-core==2.19.*'
+          ansible-playbook -i proxmox/ansible/inventory.example.ini
+          proxmox/ansible/site.yml --syntax-check
+      - name: Test script
+        run: shellcheck proxmox/tests/ports.sh

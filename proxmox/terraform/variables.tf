@@ -53,12 +53,6 @@ variable "dns_servers" {
   default     = ["1.1.1.1"]
 }
 
-variable "admin_user" {
-  description = "Login user created on first boot"
-  type        = string
-  default     = "emily"
-}
-
 variable "ssh_public_keys" {
   description = "Public keys allowed to log in"
   type        = list(string)
