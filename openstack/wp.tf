@@ -41,9 +41,10 @@ resource "openstack_compute_instance_v2" "wp" {
     name = "External Network"
   }
 
-  # The cloud renames its images. Without this, a rename can make Terraform
-  # rebuild the VM and wipe WordPress.
+  # WordPress was set up by hand. Without this, an image rename or a new key
+  # could make Terraform rebuild the VM and wipe it.
   lifecycle {
-    ignore_changes = [image_name]
+    prevent_destroy = true
+    ignore_changes  = [image_name]
   }
 }

@@ -5,7 +5,8 @@
 
 .DESCRIPTION
     Dry run by default: prints the plan and changes nothing. Add -Apply to create.
-    Safe to re-run: users are matched on EmployeeID and existing ones are skipped.
+    Safe to re-run: users are matched on EmployeeID and existing ones are skipped,
+    groups included, so access someone has lost is never given back.
     Optional CSV columns: Groups (separated by ;, replaces the department group)
     and LastDay (yyyy-MM-dd, the account expires at the end of that day).
     Each account gets a random password that is never shown or saved, and must
@@ -42,16 +43,13 @@ Get-ADUser -Filter * -Properties EmployeeID | ForEach-Object {
 function Get-GroupNames($Row) {
     if ($Row.Groups) { $Row.Groups -split ';' } else { "G-$($Row.Department -replace ' ')" }
 }
-$members = @{}
-foreach ($r in $rows) {
-    foreach ($g in Get-GroupNames $r) { $members[$g] = @($members[$g]) + $r.SamAccountName | Where-Object { $_ } }
-}
+$groups = @($rows | ForEach-Object { Get-GroupNames $_ } | Sort-Object -Unique)
 # Only these groups may come from a CSV, so a bad file can't create an admin
 $allowed = 'G-Engineering', 'G-Sales', 'G-Finance', 'G-Marketing', 'G-HumanResources', 'G-DataScience', 'G-IT', 'G-Security',
     'G-Interns', 'G-Interns-Engineering', 'G-Interns-Sales', 'G-Interns-Marketing', 'G-Interns-DataScience'
-$blocked = @($members.Keys | Where-Object { $_ -notin $allowed })
+$blocked = @($groups | Where-Object { $_ -notin $allowed })
 if ($blocked) { throw "Groups not allowed: $($blocked -join ', ')" }
-$members.Keys | ForEach-Object { Get-ADGroup $_ | Out-Null }   # stop here if a group is missing
+$groups | ForEach-Object { Get-ADGroup $_ | Out-Null }   # stop here if a group is missing
 $todo = @($rows | Where-Object { -not $byId.ContainsKey($_.EmployeeID) })
 $conflicts = @($todo | Where-Object {
     $bySam.ContainsKey($_.SamAccountName) -or $byName.ContainsKey("$($_.GivenName) $($_.Surname)")
@@ -72,12 +70,7 @@ foreach ($r in $todo) {
         -Department $r.Department -Title $r.Title -EmployeeID $r.EmployeeID `
         -Description 'Synthetic lab user' -AccountPassword (New-RandomPassword) `
         -ChangePasswordAtLogon $true -Enabled $true
+    # shortcut: if this stops between create and groups, that one person has no groups; add them by hand
+    foreach ($g in Get-GroupNames $r) { Add-ADGroupMember $g -Members $r.SamAccountName }
 }
-# Membership comes from the CSV, so a re-run also repairs a half-finished run
-$added = 0
-foreach ($g in $members.Keys) {
-    $already = @((Get-ADGroupMember $g).SamAccountName)
-    $new = @($members[$g] | Where-Object { $_ -notin $already })
-    if ($new) { Add-ADGroupMember $g -Members $new; $added += $new.Count }
-}
-"CREATED: $($todo.Count)  MEMBERSHIPS ADDED: $added"
+"CREATED: $($todo.Count)"

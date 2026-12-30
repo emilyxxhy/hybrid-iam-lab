@@ -1,21 +1,60 @@
 # Hybrid Identity Lab
 
-**How can a company let employees use one account for both its private office network and its cloud apps, while controlling who gets into what?**
+**A small simulated company. Its newest server is built, locked down and tested from code, and one account controls who gets into what.**
 
-Many companies keep staff accounts in a directory on their own servers, but also use apps that rely on cloud sign-in. Without a link between the two, people juggle extra passwords, and IT has to remember to remove a leaver's access in several places.
+It answers two questions:
 
-This project builds that link for a small simulated company. An account created on the private network is copied to Microsoft's cloud, where it can open a web app **without a separate password for that app**.
-
-It also asks a second question: **if a server breaks, can it be rebuilt from code instead of from memory?**
+1. **If a server breaks, can it be rebuilt from code instead of from memory?**
+2. **When someone joins, changes jobs or leaves, does their access follow, without editing every app by hand?**
 
 | Part | What it does | Built with |
 | --- | --- | --- |
-| **1. Identity** | One account for the office network and cloud apps, with access decided by job | Active Directory, Entra ID, SAML, WordPress, OpenStack |
-| **2. Servers from code** | Creates a server, then locks it down and sets it up, with no manual steps inside it | Proxmox, Terraform, Ansible, nftables, Docker |
+| **1. Servers from code** | Creates a server, locks it down, sets it up and tests its firewall | Proxmox, Terraform, Ansible, nftables, Docker, GitHub Actions |
+| **2. Identity** | One account for the office network and cloud apps, with access decided by job | Active Directory, Entra ID, SAML, WordPress, Python, PowerShell |
 
-The two parts run on separate networks. Part 2 is where I practice breaking and rebuilding things without risking Part 1.
+| Where to look | What it shows |
+| --- | --- |
+| [`proxmox/ansible/site.yml`](proxmox/ansible/site.yml) | Server setup that is safe to run again: the second run says `changed=0` |
+| [`proxmox/tests/ports.sh`](proxmox/tests/ports.sh) | A firewall test that fails when the firewall is missing |
+| [`proxmox/README.md`](proxmox/README.md) | A Terraform login that can manage only its own servers |
+| [`entra/assign-app-roles.py`](entra/assign-app-roles.py) | Python that gives and removes app roles through the Microsoft Graph API |
 
-## Part 1: Identity
+The two parts run on separate networks, so I can break and rebuild servers without risking the identity lab.
+
+## Part 1: Servers from code
+
+```mermaid
+flowchart LR
+    TF["Terraform<br/>creates the VM"] --> APP
+    AN["Ansible<br/>sets up the inside"] --> APP
+    subgraph PVE["My Proxmox server"]
+        JUMP["Jump VM<br/>firewall and only way in"] --- APP["App VM<br/>Debian, Docker"]
+    end
+    JUMP -->|"web, DNS and time only"| NET["Internet"]
+```
+
+1. **Terraform** copies a Debian template into a new VM and gives it its size, address and login keys.
+2. **Ansible** connects through the jump VM and brings the server to the state written in one file: updated, firewalled, SSH locked down, Docker installed.
+3. **Run it again** and nothing changes, because the server already matches the file. If someone changes one of those settings by hand, the next run puts it back.
+
+Think of a recipe instead of a finished cake: if the cake is ruined, you can bake the same one again.
+
+**How the server is protected**
+
+| Layer | Rule |
+| --- | --- |
+| Network | The app VM has no direct link to the outside. Everything passes the jump VM, which blocks by default |
+| Server firewall | Only SSH from the jump VM (and ping) gets in. Container ports are blocked too, even if a Compose file opens one |
+| SSH | One user, key only, no root login |
+| Docker | Published ports stay on the server itself, and programs in containers can't gain extra rights |
+| Updates | Security updates install daily, with a night reboot only when one is needed |
+| Terraform login | Can manage only the VMs in its own pool, not the whole server |
+
+The code and commands are in [`proxmox/`](proxmox/).
+
+## Part 2: Identity
+
+Many companies keep staff accounts on their own servers but use apps that rely on cloud sign-in. Without a link between the two, people juggle extra passwords, and IT has to remember to remove a leaver's access in several places. Here, an account created on the private network is copied to Microsoft's cloud, where it opens a web app **without a separate password**.
 
 ![Architecture: accounts sync from Active Directory to Entra ID, and an employee uses one sign-in to open WordPress](diagrams/architecture.svg)
 
@@ -52,38 +91,18 @@ sequenceDiagram
 
 WordPress and Entra ID never contact each other directly during sign-in. The browser carries every message, which is why the app can stay on a private network and still use cloud sign-in.
 
-## Part 2: Servers from code
-
-```mermaid
-flowchart LR
-    TF["Terraform<br/>creates the VM"] --> APP
-    AN["Ansible<br/>sets up the inside"] --> APP
-    subgraph PVE["My Proxmox server"]
-        JUMP["Jump VM<br/>firewall and only way in"] --- APP["App VM<br/>Debian, Docker"]
-    end
-    JUMP -->|"web, DNS and time only"| NET["Internet"]
-```
-
-1. **Terraform** copies a Debian template into a new VM and gives it its size, address and login keys.
-2. **Ansible** connects through the jump VM and brings the server to the state written in one file: updated, firewalled, SSH locked down, Docker installed.
-3. **Run it again** and nothing changes, because the server already matches the file. If someone changes one of those settings by hand, the next run puts it back.
-
-Think of a recipe instead of a finished cake: if the cake is ruined, you can bake the same one again.
-
-**How the server is protected**
-
-| Layer | Rule |
-| --- | --- |
-| Network | The app VM has no direct link to the outside. Everything passes the jump VM, which blocks by default |
-| Server firewall | Only SSH from the jump VM (and ping) gets in. Container ports are blocked too, even if a Compose file opens one |
-| SSH | One user, key only, no root login |
-| Docker | Published ports stay on the server itself, and programs in containers can't gain extra rights |
-| Updates | Security updates install daily, with a night reboot only when one is needed |
-| Terraform login | Can manage only the VMs in its own pool, not the whole server |
-
-The code and commands are in [`proxmox/`](proxmox/).
-
 ## What is built
+
+### Servers from code
+
+| Capability | Why it matters | Status |
+| --- | --- | --- |
+| VM created with Terraform on my own Proxmox server | A server can be made the same way every time | ✅ Built |
+| Server setup and lockdown with Ansible | One file describes how the server should be | ✅ Built, and run on the VM Terraform created |
+| Default-deny firewalls on the jump VM and the app VM | A hacked app can't reach the rest of the network | ✅ Built. The jump VM's firewall isn't in code yet |
+| Timed rebuild from nothing | Proves recovery works, and how long it takes | 🔜 Next |
+| Jump VM, private network and template in code | Nothing left that only I remember how to build | 🔜 Planned |
+| Small Kubernetes (k3s) install with Ansible | Runs apps the way larger teams do | 🔜 Planned |
 
 ### Identity
 
@@ -101,30 +120,7 @@ The code and commands are in [`proxmox/`](proxmox/).
 | Privileged Identity Management | Admin rights only when needed, for a limited time | 🔜 Planned |
 | Attack simulation and detection | Tests whether the defenses work | 🔜 Planned |
 
-### Servers from code
-
-| Capability | Why it matters | Status |
-| --- | --- | --- |
-| VM created with Terraform on my own Proxmox server | A server can be made the same way every time | ✅ Built |
-| Server setup and lockdown with Ansible | One file describes how the server should be | ✅ Built, and run on the VM Terraform created |
-| Default-deny firewalls on the jump VM and the app VM | A hacked app can't reach the rest of the network | ✅ Built. The jump VM's firewall isn't in code yet |
-| Timed rebuild from nothing | Proves recovery works, and how long it takes | 🔜 Next |
-| Jump VM, private network and template in code | Nothing left that only I remember how to build | 🔜 Planned |
-| Small Kubernetes (k3s) install with Ansible | Runs apps the way larger teams do | 🔜 Planned |
-
 ## What I tested
-
-### Identity
-
-Last checked on 2026-12-28, after rebuilding the domain controller.
-
-| Test | Result |
-| --- | --- |
-| Sync scope: only the Employees and Groups OUs leave the private network | First sync: 42 users and 25 groups, no privileged accounts. 300 more made-up employees added in AD later synced the same way |
-| A synced user signs in to Microsoft with a password set only in AD | Signed in |
-| The same user opens WordPress through SSO | Signed in, as a basic Subscriber |
-| A forged SAML response with no signature is sent to WordPress | Rejected: `No Signature found` |
-| A synced user who isn't assigned to the app tries to sign in | Refused with `AADSTS50105`, and no WordPress account was created |
 
 ### Servers from code
 
@@ -140,6 +136,18 @@ Last checked on 2026-12-29, on the VM Terraform created, unless a row says other
 | On a VM cloned by hand: from inside a container, reach the Proxmox server, its admin page and the jump VM | Blocked. Web access still works |
 | On a VM cloned by hand: restart it | Firewall and Docker came back, and every test gave the same result |
 | Use the Terraform login to read another VM's settings | Refused (`403`). It can manage only the VMs in its own pool |
+
+### Identity
+
+Last checked on 2026-12-28, after rebuilding the domain controller.
+
+| Test | Result |
+| --- | --- |
+| Sync scope: only the Employees and Groups OUs leave the private network | First sync: 42 users and 25 groups, no privileged accounts. 300 more made-up employees added in AD later synced the same way |
+| A synced user signs in to Microsoft with a password set only in AD | Signed in |
+| The same user opens WordPress through SSO | Signed in, as a basic Subscriber |
+| A forged SAML response with no signature is sent to WordPress | Rejected: `No Signature found` |
+| A synced user who isn't assigned to the app tries to sign in | Refused with `AADSTS50105`, and no WordPress account was created |
 
 ## Mistakes I made
 

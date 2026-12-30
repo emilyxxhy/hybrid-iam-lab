@@ -24,7 +24,7 @@ ssh "$jump" true
 ssh -J "$jump" ${SSH_KEY:+-i "$SSH_KEY"} "$user@$ip" "bash -s $ip" <<'REMOTE'
 set -euo pipefail
 sudo docker rm -f porttest >/dev/null 2>&1 || true
-sudo docker run -d --rm --quiet --name porttest -p 0.0.0.0:8080:80 busybox timeout 60 httpd -f >/dev/null
+sudo docker run -d --rm --init --quiet --name porttest -p 0.0.0.0:8080:80 busybox timeout 60 httpd -f >/dev/null
 cd "$(mktemp -d)"
 nohup timeout 60 python3 -m http.server 8081 --bind 0.0.0.0 >/dev/null 2>&1 &
 for port in 8080 8081; do
