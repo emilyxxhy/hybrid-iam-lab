@@ -99,7 +99,6 @@
         group: root
         mode: "0755"
         validate: /usr/sbin/nft -c -f %s
-      notify: Reload firewall
 
     - name: Firewall is on and starts at boot
       ansible.builtin.service:
@@ -107,13 +106,11 @@
         state: started
         enabled: true
 
-    # The service can say "running" even if someone deleted the live rules
-    - name: Firewall rules are really loaded
-      ansible.builtin.command: nft list table inet lab_host
-      register: live_rules
-      changed_when: live_rules.rc != 0
-      failed_when: false
-      notify: Reload firewall
+    # Every run, because the service says "running" even if live rules were changed.
+    # Never restart nftables: that erases Docker's rules too.
+    - name: Load the firewall rules
+      ansible.builtin.command: nft -f /etc/nftables.conf
+      changed_when: false
 
     # --- SSH: only emily, only with a key ---
     - name: Lock down SSH
@@ -214,12 +211,6 @@
 
   # Handlers run only if a task above changed something
   handlers:
-    # Reload, never restart: a restart erases Docker's rules too
-    - name: Reload firewall
-      ansible.builtin.service:
-        name: nftables
-        state: reloaded
-
     - name: Reload SSH
       ansible.builtin.service:
         name: ssh

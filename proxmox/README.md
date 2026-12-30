@@ -20,7 +20,7 @@ delete this folder.
 
 ```sh
 cd proxmox/terraform
-cp terraform.tfvars.example terraform.tfvars   # then fill in your values
+cp -n terraform.tfvars.example terraform.tfvars   # -n keeps an existing file. Then fill in your values
 export PROXMOX_VE_API_TOKEN=$(security find-generic-password -w -s proxmox-terraform)
 terraform init
 terraform plan -out=app.tfplan
@@ -30,8 +30,8 @@ terraform apply app.tfplan
 ## Set it up
 
 ```sh
-cd proxmox/ansible
-cp inventory.example.ini inventory.ini         # then fill in your address
+cd ../ansible
+cp -n inventory.example.ini inventory.ini         # then fill in your address
 ansible-playbook -i inventory.ini site.yml
 ```
 
