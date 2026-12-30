@@ -54,6 +54,9 @@ WordPress and Entra ID never contact each other directly during sign-in. The bro
 | Single sign-on to WordPress | No separate app password, and access is granted per person | ✅ Built |
 | Cutting off a leaver by disabling one account | Blocks new sign-ins without editing each app. A WordPress session that is already open can last until it expires | 🔜 Next: demo and video |
 | Different access by job (Marketing edits, interns read) | People get what their job needs and no more | 🟡 Built and tested with made-up claims; real sign-in test next |
+| Practice server created from code on my own Proxmox server | A server can be rebuilt the same way instead of from memory | ✅ Terraform created the VM on 2026-12-29 |
+| Server setup and lockdown with Ansible (updates, firewall, SSH, Docker) | One file describes how the server should be | 🟡 Tested on a VM I made by hand; run on the Terraform VM next |
+| Timed rebuild of that server | Proves recovery works, and how long it takes | 🔜 Next |
 | Secret scanning before each commit and after each push | Catches leaked passwords and keys | ✅ Built |
 | Conditional Access | Sign-in rules based on risk, such as requiring a second step | 🔜 Planned |
 | Privileged Identity Management | Admin rights only when needed, for a limited time | 🔜 Planned |
@@ -71,6 +74,18 @@ Last checked on 2026-12-28, after rebuilding the domain controller.
 | A forged SAML response with no signature is sent to WordPress | Rejected: `No Signature found` |
 | A synced user who isn't assigned to the app tries to sign in | Refused with `AADSTS50105`, and no WordPress account was created |
 
+### Practice server on Proxmox
+
+Last checked on 2026-12-29. The Ansible tests ran on a VM I made by hand from the same template.
+
+| Test | Result |
+| --- | --- |
+| Run the playbook a second time | `changed=0`: the server already matched the code |
+| Reach test ports 8080 (container) and 8081 (server) from the jump VM | Reachable before the firewall, blocked after |
+| From inside a container, reach the Proxmox server, its admin page and the jump VM | Blocked. Web access still works |
+| Restart the VM | Firewall and Docker came back, and every test gave the same result |
+| Use the Terraform login to read another VM's settings | Refused (`403`). It can manage only its own VM |
+
 ## Mistakes I made
 
 | Mistake | What happened | What I do now |
@@ -79,6 +94,7 @@ Last checked on 2026-12-28, after rebuilding the domain controller.
 | Lost the domain controller's admin password | Had to build a replacement server | Rebuilt the directory from a script. Admin passwords belong in a password manager |
 | Checked SAML signatures with a certificate fingerprint | Every sign-in failed with `Signature validation failed` | Give WordPress Entra ID's full signing certificate |
 | Ran the Entra Connect wizard with a guest account | Setup failed because the sign-in went to the wrong tenant | Use an admin account that belongs to the target tenant |
+| Assumed the VM template had the Proxmox guest agent | The VM was ready, but `terraform apply` kept waiting about 5 minutes for the agent to answer | Ansible installs the agent, and Terraform no longer waits for it |
 
 ## Plain-English glossary
 
@@ -90,6 +106,8 @@ Last checked on 2026-12-28, after rebuilding the domain controller.
 | **Single sign-on (SSO)** | Signing in once to reach several apps |
 | **SAML** | The standard format for the "signed pass" in this project |
 | **Terraform** | A tool that creates servers from code, so the setup is repeatable |
+| **Ansible** | A tool that sets up what is inside a server from code |
+| **Proxmox** | Software that runs several virtual computers on one physical machine |
 
 ---
 
@@ -112,6 +130,7 @@ Last checked on 2026-12-28, after rebuilding the domain controller.
 | Application | WordPress on Ubuntu 24.04 with nginx, PHP-FPM and MariaDB |
 | SSO | SP-initiated SAML 2.0 through a custom Entra enterprise app with assignment required |
 | Roles | Entra app roles sent in the SAML `role` claim. A must-use plugin applies them at each login and never grants administrator |
+| Practice server | A Debian 13 VM on Proxmox, created by Terraform and set up by Ansible. It sits on a private network behind a default-deny nftables firewall. The Terraform token is limited to that one VM |
 | Secret scanning | gitleaks: staged changes in a pre-commit hook, full history in GitHub Actions |
 
 ### Repository layout
@@ -124,6 +143,7 @@ bootstrap/          PowerShell that rebuilds the AD domain from an export (expor
 diagrams/           Architecture diagram (SVG)
 entra/              Script that gives people an app role based on their group
 openstack/          Terraform for the servers and their firewall rules
+proxmox/            Terraform and Ansible for the practice server, with its own README
 wordpress/          Plugin that sets the WordPress role from the Entra role, and its test
 NEXT_STEPS.md       Working checklist, decisions and lessons learned
 ```
