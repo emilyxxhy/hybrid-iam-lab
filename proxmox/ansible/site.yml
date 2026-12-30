@@ -2,16 +2,27 @@
 - name: Set up and lock down the app server
   hosts: servers
   become: true
+  gather_facts: false     # done below, once the server is ready
+  force_handlers: true    # if a task fails, still load rules already written
+
+  pre_tasks:
+    # A brand new VM needs a moment before it can be set up
+    - name: Wait until SSH works
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    - name: Wait until first-boot setup has finished
+      ansible.builtin.command: cloud-init status --wait
+      register: cloud_init
+      changed_when: false
+      failed_when: cloud_init.rc not in [0, 2]    # 2 = finished with warnings
+
+    - name: Read facts about the server
+      ansible.builtin.setup:
 
   tasks:
     # --- Updates: close known security holes ---
-    - name: Update all packages
-      ansible.builtin.apt:
-        update_cache: true
-        cache_valid_time: 3600
-        upgrade: dist
-        lock_timeout: 300      # wait if a fresh VM is already updating itself
-
+    # The updater comes first: it is what notices that a new kernel needs a reboot
     - name: Install the updater, the firewall and the Proxmox agent
       ansible.builtin.apt:
         name:
@@ -19,6 +30,13 @@
           - unattended-upgrades
           - nftables
         state: present
+        update_cache: true
+        cache_valid_time: 3600
+        lock_timeout: 300      # wait if a fresh VM is already updating itself
+
+    - name: Update all packages
+      ansible.builtin.apt:
+        upgrade: dist
         lock_timeout: 300
 
     - name: Proxmox agent is running
@@ -48,7 +66,8 @@
         mode: "0644"
 
     # --- Firewall: block everything coming in, then allow SSH from jump ---
-    # jump is this server's gateway, so its address comes from the server itself
+    # jump is this server's gateway, so its address and the network card's name
+    # come from the server itself
     - name: Write the firewall rules
       ansible.builtin.copy:
         dest: /etc/nftables.conf
@@ -72,8 +91,8 @@
             # past the input chain, so it needs its own block.
             chain forward {
               type filter hook forward priority filter - 10; policy accept;
-              iifname "eth0" ct state established,related accept
-              iifname "eth0" drop
+              iifname "{{ ansible_facts['default_ipv4']['interface'] }}" ct state established,related accept
+              iifname "{{ ansible_facts['default_ipv4']['interface'] }}" drop
             }
           }
         owner: root
@@ -87,6 +106,14 @@
         name: nftables
         state: started
         enabled: true
+
+    # The service can say "running" even if someone deleted the live rules
+    - name: Firewall rules are really loaded
+      ansible.builtin.command: nft list table inet lab_host
+      register: live_rules
+      changed_when: live_rules.rc != 0
+      failed_when: false
+      notify: Reload firewall
 
     # --- SSH: only emily, only with a key ---
     - name: Lock down SSH

@@ -106,7 +106,7 @@ The code and commands are in [`proxmox/`](proxmox/).
 | Capability | Why it matters | Status |
 | --- | --- | --- |
 | VM created with Terraform on my own Proxmox server | A server can be made the same way every time | ✅ Built |
-| Server setup and lockdown with Ansible | One file describes how the server should be | ✅ Built, on a VM cloned by hand. 🔜 Next: the same run on the Terraform VM |
+| Server setup and lockdown with Ansible | One file describes how the server should be | ✅ Built, and run on the VM Terraform created |
 | Default-deny firewalls on the jump VM and the app VM | A hacked app can't reach the rest of the network | ✅ Built. The jump VM's firewall isn't in code yet |
 | Timed rebuild from nothing | Proves recovery works, and how long it takes | 🔜 Next |
 | Jump VM, private network and template in code | Nothing left that only I remember how to build | 🔜 Planned |
@@ -128,15 +128,17 @@ Last checked on 2026-12-28, after rebuilding the domain controller.
 
 ### Servers from code
 
-Last checked on 2026-12-29. The Ansible, firewall and restart tests ran on a VM I cloned by hand from the same template Terraform uses.
+Last checked on 2026-12-29, on the VM Terraform created, unless a row says otherwise.
 
 | Test | Result |
 | --- | --- |
 | `terraform apply` with the limited login | VM created: 1 added, 0 changed, 0 destroyed |
-| Run the playbook a second time | `changed=0`: the server already matched the code |
-| Reach test ports 8080 (container) and 8081 (server) from the jump VM | Reachable before the firewall, blocked after |
-| From inside a container, reach the Proxmox server, its admin page and the jump VM | Blocked. Web access still works |
-| Restart the VM | Firewall and Docker came back, and every test gave the same result |
+| Run the playbook on the new VM | `failed=0` in 2 min 52 s |
+| Run it a second time | `changed=0`: the server already matched the code |
+| Reach test ports 8080 (container) and 8081 (server) from the jump VM | Blocked. [`ports.sh`](proxmox/tests/ports.sh) repeats this test |
+| Delete the live firewall rules by hand | The test failed as it should. The next playbook run put the rules back, and it passed again |
+| On a VM cloned by hand: from inside a container, reach the Proxmox server, its admin page and the jump VM | Blocked. Web access still works |
+| On a VM cloned by hand: restart it | Firewall and Docker came back, and every test gave the same result |
 | Use the Terraform login to read another VM's settings | Refused (`403`). It can manage only its own VM |
 
 ## Mistakes I made
@@ -147,6 +149,7 @@ Last checked on 2026-12-29. The Ansible, firewall and restart tests ran on a VM 
 | Lost the domain controller's admin password | Had to build a replacement server | Rebuilt the directory from a script. Admin passwords belong in a password manager |
 | Checked SAML signatures with a certificate fingerprint | Every sign-in failed with `Signature validation failed` | Give WordPress Entra ID's full signing certificate |
 | Ran the Entra Connect wizard with a guest account | Setup failed because the sign-in went to the wrong tenant | Use an admin account that belongs to the target tenant |
+| Loaded new firewall and SSH rules only at the end of the playbook | If a later step failed, the old rules stayed active and the next run still said `changed=0` | Rules load even when a later step fails, and each run checks that the firewall is really there |
 | Assumed the VM template had the Proxmox guest agent | The VM was ready, but `terraform apply` kept waiting about 5 minutes for the agent to answer | Ansible installs the agent, and Terraform no longer waits for it |
 
 ## Plain-English glossary
@@ -184,12 +187,13 @@ Last checked on 2026-12-29. The Ansible, firewall and restart tests ran on a VM 
 | SSO | SP-initiated SAML 2.0 through a custom Entra enterprise app with assignment required |
 | Roles | Entra app roles sent in the SAML `role` claim. A must-use plugin applies them at each login and never grants administrator |
 | App server | A Debian 13 VM on Proxmox VE 9, cloned from a cloud-init template with Terraform (`bpg/proxmox`) and configured with Ansible. It sits on a private network behind a default-deny nftables firewall. The Terraform token is limited to that one VM |
+| Checks on every push | Terraform format and validate, Ansible syntax, shellcheck |
 | Secret scanning | gitleaks: staged changes in a pre-commit hook, full history in GitHub Actions |
 
 ### Repository layout
 
 ```
-.github/workflows/  Secret scan that runs on every push and pull request
+.github/workflows/  Secret scan and code checks that run on every push and pull request
 bootstrap/          PowerShell that rebuilds the AD domain from an export (export not included)
                     and adds 300 made-up employees and 20 interns from CSVs
                     (dry run by default)
@@ -216,17 +220,7 @@ Terraform creates the servers only. The directory is restored with `bootstrap/re
 
 ### Deploy the app server
 
-```sh
-cd proxmox/terraform
-terraform init
-terraform plan -out=app.tfplan
-terraform apply app.tfplan
-
-cd ../ansible
-ansible-playbook -i inventory.ini site.yml
-```
-
-The settings and the Proxmox token come first: see [`proxmox/README.md`](proxmox/README.md).
+See [`proxmox/README.md`](proxmox/README.md).
 
 ## Author
 
