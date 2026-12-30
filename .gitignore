@@ -10,3 +10,10 @@ clouds.yaml
 .claude/skills/doc/.last_run
 CLAUDE.md
 NEXT_STEPS.local.md
+
+# Terraform: state and variables hold real addresses
+*.tfstate*
+*.tfvars.json
+*.tfplan
+# Real Ansible inventory (inventory.example.ini is the public one)
+proxmox/ansible/inventory.ini
