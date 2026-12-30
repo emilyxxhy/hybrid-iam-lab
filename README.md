@@ -6,7 +6,16 @@ Many companies keep staff accounts in a directory on their own servers, but also
 
 This project builds that link for a small simulated company. An account created on the private network is copied to Microsoft's cloud, where it can open a web app **without a separate password for that app**.
 
-## How it works
+It also asks a second question: **if a server breaks, can it be rebuilt from code instead of from memory?**
+
+| Part | What it does | Built with |
+| --- | --- | --- |
+| **1. Identity** | One account for the office network and cloud apps, with access decided by job | Active Directory, Entra ID, SAML, WordPress, OpenStack |
+| **2. Servers from code** | Creates a server, then locks it down and sets it up, with no manual steps inside it | Proxmox, Terraform, Ansible, nftables, Docker |
+
+The two parts run on separate networks. Part 2 is where I practice breaking and rebuilding things without risking Part 1.
+
+## Part 1: Identity
 
 ![Architecture: accounts sync from Active Directory to Entra ID, and an employee uses one sign-in to open WordPress](diagrams/architecture.svg)
 
@@ -21,7 +30,7 @@ This project builds that link for a small simulated company. An account created 
 
 Think of a hotel: the front desk checks your ID once and gives you a key card. The doors trust the card, so they never need to see your ID.
 
-## What happens when someone opens the app
+### What happens when someone opens the app
 
 ```mermaid
 sequenceDiagram
@@ -43,7 +52,40 @@ sequenceDiagram
 
 WordPress and Entra ID never contact each other directly during sign-in. The browser carries every message, which is why the app can stay on a private network and still use cloud sign-in.
 
+## Part 2: Servers from code
+
+```mermaid
+flowchart LR
+    TF["Terraform<br/>creates the VM"] --> APP
+    AN["Ansible<br/>sets up the inside"] --> APP
+    subgraph PVE["My Proxmox server"]
+        JUMP["Jump VM<br/>firewall and only way in"] --- APP["App VM<br/>Debian, Docker"]
+    end
+    JUMP -->|"web, DNS and time only"| NET["Internet"]
+```
+
+1. **Terraform** copies a Debian template into a new VM and gives it its size, address and login keys.
+2. **Ansible** connects through the jump VM and brings the server to the state written in one file: updated, firewalled, SSH locked down, Docker installed.
+3. **Run it again** and nothing changes, because the server already matches the file. If someone changes one of those settings by hand, the next run puts it back.
+
+Think of a recipe instead of a finished cake: if the cake is ruined, you can bake the same one again.
+
+**How the server is protected**
+
+| Layer | Rule |
+| --- | --- |
+| Network | The app VM has no direct link to the outside. Everything passes the jump VM, which blocks by default |
+| Server firewall | Only SSH from the jump VM (and ping) gets in. Container ports are blocked too, even if a Compose file opens one |
+| SSH | One user, key only, no root login |
+| Docker | Published ports stay on the server itself, and programs in containers can't gain extra rights |
+| Updates | Security updates install daily, with a night reboot only when one is needed |
+| Terraform login | Can manage one VM, not the whole server |
+
+The code and commands are in [`proxmox/`](proxmox/).
+
 ## What is built
+
+### Identity
 
 | Capability | Why it matters | Status |
 | --- | --- | --- |
@@ -54,15 +96,25 @@ WordPress and Entra ID never contact each other directly during sign-in. The bro
 | Single sign-on to WordPress | No separate app password, and access is granted per person | ✅ Built |
 | Cutting off a leaver by disabling one account | Blocks new sign-ins without editing each app. A WordPress session that is already open can last until it expires | 🔜 Next: demo and video |
 | Different access by job (Marketing edits, interns read) | People get what their job needs and no more | 🟡 Built and tested with made-up claims; real sign-in test next |
-| Practice server created from code on my own Proxmox server | A server can be rebuilt the same way instead of from memory | ✅ Terraform created the VM on 2026-12-29 |
-| Server setup and lockdown with Ansible (updates, firewall, SSH, Docker) | One file describes how the server should be | 🟡 Tested on a VM I made by hand; run on the Terraform VM next |
-| Timed rebuild of that server | Proves recovery works, and how long it takes | 🔜 Next |
 | Secret scanning before each commit and after each push | Catches leaked passwords and keys | ✅ Built |
 | Conditional Access | Sign-in rules based on risk, such as requiring a second step | 🔜 Planned |
 | Privileged Identity Management | Admin rights only when needed, for a limited time | 🔜 Planned |
 | Attack simulation and detection | Tests whether the defenses work | 🔜 Planned |
 
+### Servers from code
+
+| Capability | Why it matters | Status |
+| --- | --- | --- |
+| VM created with Terraform on my own Proxmox server | A server can be made the same way every time | ✅ Built |
+| Server setup and lockdown with Ansible | One file describes how the server should be | ✅ Built, on a VM cloned by hand. 🔜 Next: the same run on the Terraform VM |
+| Default-deny firewalls on the jump VM and the app VM | A hacked app can't reach the rest of the network | ✅ Built. The jump VM's firewall isn't in code yet |
+| Timed rebuild from nothing | Proves recovery works, and how long it takes | 🔜 Next |
+| Jump VM, private network and template in code | Nothing left that only I remember how to build | 🔜 Planned |
+| Small Kubernetes (k3s) install with Ansible | Runs apps the way larger teams do | 🔜 Planned |
+
 ## What I tested
+
+### Identity
 
 Last checked on 2026-12-28, after rebuilding the domain controller.
 
@@ -74,12 +126,13 @@ Last checked on 2026-12-28, after rebuilding the domain controller.
 | A forged SAML response with no signature is sent to WordPress | Rejected: `No Signature found` |
 | A synced user who isn't assigned to the app tries to sign in | Refused with `AADSTS50105`, and no WordPress account was created |
 
-### Practice server on Proxmox
+### Servers from code
 
-Last checked on 2026-12-29. The Ansible tests ran on a VM I made by hand from the same template.
+Last checked on 2026-12-29. The Ansible, firewall and restart tests ran on a VM I cloned by hand from the same template Terraform uses.
 
 | Test | Result |
 | --- | --- |
+| `terraform apply` with the limited login | VM created: 1 added, 0 changed, 0 destroyed |
 | Run the playbook a second time | `changed=0`: the server already matched the code |
 | Reach test ports 8080 (container) and 8081 (server) from the jump VM | Reachable before the firewall, blocked after |
 | From inside a container, reach the Proxmox server, its admin page and the jump VM | Blocked. Web access still works |
@@ -124,13 +177,13 @@ Last checked on 2026-12-29. The Ansible tests ran on a VM I made by hand from th
 
 | Layer | Implementation |
 | --- | --- |
-| Infrastructure | A domain controller and a web server on OpenStack, with their security groups, defined in Terraform; access over NetBird. The retired domain controller is kept shut off as a fallback |
+| Identity servers | A domain controller and a web server on OpenStack, with their security groups, defined in Terraform; access over NetBird. The retired domain controller is kept shut off as a fallback |
 | Directory | `lab.local` on Windows Server 2022: tiered OUs, AGDLP groups, 4 GPOs, account lockout, audit policy, Windows LAPS |
 | Sync | Entra Connect Sync with password hash sync, filtered to the Employees and Groups OUs. It shares the domain controller to save lab resources; production would use a dedicated server |
 | Application | WordPress on Ubuntu 24.04 with nginx, PHP-FPM and MariaDB |
 | SSO | SP-initiated SAML 2.0 through a custom Entra enterprise app with assignment required |
 | Roles | Entra app roles sent in the SAML `role` claim. A must-use plugin applies them at each login and never grants administrator |
-| Practice server | A Debian 13 VM on Proxmox, created by Terraform and set up by Ansible. It sits on a private network behind a default-deny nftables firewall. The Terraform token is limited to that one VM |
+| App server | A Debian 13 VM on Proxmox VE 9, cloned from a cloud-init template with Terraform (`bpg/proxmox`) and configured with Ansible. It sits on a private network behind a default-deny nftables firewall. The Terraform token is limited to that one VM |
 | Secret scanning | gitleaks: staged changes in a pre-commit hook, full history in GitHub Actions |
 
 ### Repository layout
@@ -143,12 +196,12 @@ bootstrap/          PowerShell that rebuilds the AD domain from an export (expor
 diagrams/           Architecture diagram (SVG)
 entra/              Script that gives people an app role based on their group
 openstack/          Terraform for the servers and their firewall rules
-proxmox/            Terraform and Ansible for the practice server, with its own README
+proxmox/            Terraform and Ansible for the app server, with its own README
 wordpress/          Plugin that sets the WordPress role from the Entra role, and its test
 NEXT_STEPS.md       Working checklist, decisions and lessons learned
 ```
 
-### Deploy the servers
+### Deploy the identity servers
 
 This needs access to the HackUCF OpenStack project and an OpenStack `clouds.yaml`, kept outside the repo.
 
@@ -160,6 +213,20 @@ terraform apply
 ```
 
 Terraform creates the servers only. The directory is restored with `bootstrap/rebuild.ps1`; Entra Connect and WordPress were set up by hand.
+
+### Deploy the app server
+
+```sh
+cd proxmox/terraform
+terraform init
+terraform plan -out=app.tfplan
+terraform apply app.tfplan
+
+cd ../ansible
+ansible-playbook -i inventory.ini site.yml
+```
+
+The settings and the Proxmox token come first: see [`proxmox/README.md`](proxmox/README.md).
 
 ## Author
 
