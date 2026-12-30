@@ -32,7 +32,7 @@ flowchart LR
 ### Identity
 
 ```mermaid
-flowchart LR
+flowchart TB
     AD["Active Directory"] -->|"sync: accounts,<br/>password hashes"| ENTRA["Entra ID"]
     PY["assign-app-roles.py"] -->|"Graph API:<br/>app roles"| ENTRA
     USER["Browser"] -->|"1. open app"| WP["WordPress"]
@@ -41,7 +41,7 @@ flowchart LR
     USER -->|"4. signed role"| WP
 ```
 
-WordPress and Entra ID never talk to each other directly. The browser carries every message as a signed SAML response, so the app can stay private and still use cloud sign-in.
+WordPress and Entra ID never talk to each other directly. The browser carries Entra ID's signed SAML response to WordPress, so the app can stay private and still use cloud sign-in.
 
 ## How I built it
 
