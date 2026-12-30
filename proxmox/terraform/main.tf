@@ -13,13 +13,13 @@ resource "proxmox_virtual_environment_vm" "app" {
     full  = true # its own copy of the disk, not linked to the template
   }
 
-  # Installed in the template. Lets Proxmox report the VM's address.
+  # Lets Proxmox shut the VM down cleanly. Ansible installs the agent later,
+  # so Terraform must not wait for it here.
   agent {
     enabled = true
-    timeout = "5m"
 
     wait_for_ip {
-      ipv4 = true
+      disabled = true
     }
   }
 

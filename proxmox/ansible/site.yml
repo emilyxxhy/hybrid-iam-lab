@@ -12,13 +12,19 @@
         upgrade: dist
         lock_timeout: 300      # wait if a fresh VM is already updating itself
 
-    - name: Install the automatic updater and the firewall
+    - name: Install the updater, the firewall and the Proxmox agent
       ansible.builtin.apt:
         name:
+          - qemu-guest-agent
           - unattended-upgrades
           - nftables
         state: present
         lock_timeout: 300
+
+    - name: Proxmox agent is running
+      ansible.builtin.service:
+        name: qemu-guest-agent
+        state: started
 
     - name: Install security updates automatically every day
       ansible.builtin.copy:
