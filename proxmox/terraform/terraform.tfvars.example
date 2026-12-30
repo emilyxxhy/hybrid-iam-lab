@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (ignored by git) and use your own values
+proxmox_endpoint = "https://192.0.2.10:8006/"
+ip_address       = "192.0.2.21/24"
+gateway          = "192.0.2.1"
+ssh_public_keys = [
+  "ssh-ed25519 AAAA...replace-me you@laptop",
+]
