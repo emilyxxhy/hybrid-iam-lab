@@ -11,6 +11,7 @@ user=${SSH_USER:-emily}
 failed=0
 
 connects() { # connects <port>: can the jump VM reach this port?
+  # shellcheck disable=SC2029  # filled in on this side on purpose
   ssh "$jump" "timeout 4 bash -c '</dev/tcp/$ip/$1'" 2>/dev/null
 }
 
