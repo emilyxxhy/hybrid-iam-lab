@@ -9,24 +9,15 @@ A small simulated company with 372 made-up users. It answers two questions:
 
 ### Servers from code
 
-```mermaid
-flowchart TB
-    LAPTOP["My laptop"] ==>|"SSH tunnel"| JUMP["Jump VM<br/>the only door"] ==>|"SSH tunnel"| APP["App VM<br/>private network"]
-```
+![Terraform calls the Proxmox API to create the app VM from a clean template. Ansible then sets it up through an SSH tunnel that passes the jump VM. The app VM is on a private network, and its only way out is through the jump VM's firewall.](diagrams/servers.svg)
 
-1. **Terraform** asks Proxmox to create the app VM.
-2. **Ansible** goes through the tunnel and sets it up.
-
-The app VM can't be reached directly. The jump VM has one network card outside and one inside, so all traffic in or out passes its firewall. Web pages on the app VM are opened through the same tunnel (`ssh -L`).
+The jump VM is the only way in or out of the private network. Web pages on the app VM are opened through the same tunnel (`ssh -L`), so they are never exposed.
 
 ### Identity
 
-```mermaid
-flowchart TB
-    AD["Active Directory<br/>who works here"] ==>|"accounts sync"| ENTRA["Entra ID<br/>checks the sign-in"] ==>|"signed role,<br/>via the browser"| WP["WordPress<br/>opens with that role"]
-```
+![Active Directory accounts sync to Entra ID, and a Python script gives each person an app role based on their group. The employee signs in to Entra ID, which sends the web app a signed pass with their role.](diagrams/identity.svg)
 
-WordPress and Entra ID never talk to each other directly. The browser carries Entra ID's signed SAML response to WordPress, so the app can stay private and still use cloud sign-in.
+The signed pass is a SAML response. The browser carries it to the app, so the app never has to be reachable from the internet.
 
 ## How I built it
 
