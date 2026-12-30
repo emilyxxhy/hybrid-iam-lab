@@ -79,7 +79,7 @@ Think of a recipe instead of a finished cake: if the cake is ruined, you can bak
 | SSH | One user, key only, no root login |
 | Docker | Published ports stay on the server itself, and programs in containers can't gain extra rights |
 | Updates | Security updates install daily, with a night reboot only when one is needed |
-| Terraform login | Can manage one VM, not the whole server |
+| Terraform login | Can manage only the VMs in its own pool, not the whole server |
 
 The code and commands are in [`proxmox/`](proxmox/).
 
@@ -139,7 +139,7 @@ Last checked on 2026-12-29, on the VM Terraform created, unless a row says other
 | Delete the live firewall rules by hand | The test failed as it should. The next playbook run put the rules back, and it passed again |
 | On a VM cloned by hand: from inside a container, reach the Proxmox server, its admin page and the jump VM | Blocked. Web access still works |
 | On a VM cloned by hand: restart it | Firewall and Docker came back, and every test gave the same result |
-| Use the Terraform login to read another VM's settings | Refused (`403`). It can manage only its own VM |
+| Use the Terraform login to read another VM's settings | Refused (`403`). It can manage only the VMs in its own pool |
 
 ## Mistakes I made
 
@@ -186,7 +186,7 @@ Last checked on 2026-12-29, on the VM Terraform created, unless a row says other
 | Application | WordPress on Ubuntu 24.04 with nginx, PHP-FPM and MariaDB |
 | SSO | SP-initiated SAML 2.0 through a custom Entra enterprise app with assignment required |
 | Roles | Entra app roles sent in the SAML `role` claim. A must-use plugin applies them at each login and never grants administrator |
-| App server | A Debian 13 VM on Proxmox VE 9, cloned from a cloud-init template with Terraform (`bpg/proxmox`) and configured with Ansible. It sits on a private network behind a default-deny nftables firewall. The Terraform token is limited to that one VM |
+| App server | A Debian 13 VM on Proxmox VE 9, cloned from a cloud-init template with Terraform (`bpg/proxmox`) and configured with Ansible. It sits on a private network behind a default-deny nftables firewall. The Terraform token is limited to its own pool |
 | Checks on every push | Terraform format and validate, Ansible syntax, shellcheck |
 | Secret scanning | gitleaks: staged changes in a pre-commit hook, full history in GitHub Actions |
 

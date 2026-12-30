@@ -5,6 +5,10 @@ resource "proxmox_virtual_environment_vm" "app" {
   vm_id       = var.vm_id
   on_boot     = true
 
+  # The Terraform login gets its permission from this pool. A permission on the
+  # VM itself would be deleted together with the VM.
+  pool_id = "terraform"
+
   # This VM is disposable: power it off on destroy instead of waiting
   stop_on_destroy = true
 

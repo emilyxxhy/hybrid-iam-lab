@@ -51,14 +51,21 @@ the VM:
 ssh-keygen -R 192.0.2.21
 ```
 
-Known gap: Proxmox deletes a VM's permissions together with the VM. After a
-destroy, the Terraform login can't create that VM again until an administrator
-gives the permission back.
-
 ## What the Proxmox token can do
 
-It is not an administrator. It can manage one VM ID, clone the template, use
-space on one storage and use one network bridge. It can't see the other VMs.
+It is not an administrator. It can create and manage VMs in one pool, clone the
+template, use space on one storage and use one network bridge. It can't see VMs
+outside its pool, and it can't move them in.
+
+| Path | Role |
+|---|---|
+| `/pool/terraform` | Custom: `VM.Allocate`, `VM.Audit`, `VM.PowerMgmt`, `VM.GuestAgent.Audit`, `VM.Config.*`, `Pool.Audit` |
+| `/vms/9000` (template) | `PVETemplateUser` |
+| `/storage/local-lvm` | `PVEDatastoreUser` |
+| `/sdn/zones/localnetwork/vmbr1` | `PVESDNUser` |
+
+The permission is on the pool and not on the VM, because Proxmox deletes a VM's
+permissions together with the VM. Terraform couldn't create it again after that.
 
 `startup` order is left out of `main.tf` on purpose: Proxmox requires the
 server-wide `Sys.Modify` permission to set it.

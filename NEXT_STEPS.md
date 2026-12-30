@@ -41,7 +41,7 @@ _Last updated: 2026-12-29_
   - [x] `proxmox/terraform`: limited token, test VM created with `terraform apply`
   - [x] run the playbook on the Terraform VM, second run `changed=0`
   - [x] repeatable firewall test (`proxmox/tests/ports.sh`) and CI checks
-  - [ ] keep the Terraform permission when the VM is destroyed (Proxmox deletes it with the VM)
+  - [x] moved the Terraform permission from the VM to a pool, so it survives a destroy. The timed rebuild is the real proof
   - [ ] timed rebuild: destroy the test VM, then create and set it up again from code
   - [ ] make the Mac trust Proxmox's certificate, then remove `insecure = true`
   - [ ] put the jump VM, private network and template in code too
