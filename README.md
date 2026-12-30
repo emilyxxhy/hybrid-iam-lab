@@ -10,35 +10,20 @@ A small simulated company with 372 made-up users. It answers two questions:
 ### Servers from code
 
 ```mermaid
-flowchart LR
-    subgraph laptop["Laptop"]
-        AN["Ansible"]
-        TF["Terraform"]
-    end
-    subgraph proxmox["Proxmox"]
-        JUMP["Jump VM<br/>firewall, gateway"]
-        API["Proxmox API"]
-        subgraph private["Private network"]
-            APP["App VM<br/>Debian, Docker"]
-        end
-    end
-
-    AN ==>|"SSH tunnel"| JUMP ==>|"only way in"| APP
-    TF -->|"limited token"| API -->|"creates VM"| APP
+flowchart TB
+    LAPTOP["My laptop"] ==>|"SSH tunnel"| JUMP["Jump VM<br/>the only door"] ==>|"SSH tunnel"| APP["App VM<br/>private network"]
 ```
 
-**The tunnel:** the app VM is on a private network with no direct way in. Ansible reaches it over SSH through the jump VM. Containers publish to localhost only, so I open a web page on the app VM through the same kind of tunnel (`ssh -L`) and never expose it to the network. Outbound traffic also goes through the jump VM.
+1. **Terraform** asks Proxmox to create the app VM.
+2. **Ansible** goes through the tunnel and sets it up.
+
+The app VM can't be reached directly. The jump VM has one network card outside and one inside, so all traffic in or out passes its firewall. Web pages on the app VM are opened through the same tunnel (`ssh -L`).
 
 ### Identity
 
 ```mermaid
 flowchart TB
-    AD["Active Directory"] -->|"sync: accounts,<br/>password hashes"| ENTRA["Entra ID"]
-    PY["assign-app-roles.py"] -->|"Graph API:<br/>app roles"| ENTRA
-    USER["Browser"] -->|"1. open app"| WP["WordPress"]
-    USER -->|"2. sign in"| ENTRA
-    ENTRA -->|"3. signed role"| USER
-    USER -->|"4. signed role"| WP
+    AD["Active Directory<br/>who works here"] ==>|"accounts sync"| ENTRA["Entra ID<br/>checks the sign-in"] ==>|"signed role,<br/>via the browser"| WP["WordPress<br/>opens with that role"]
 ```
 
 WordPress and Entra ID never talk to each other directly. The browser carries Entra ID's signed SAML response to WordPress, so the app can stay private and still use cloud sign-in.
