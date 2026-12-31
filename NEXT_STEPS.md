@@ -3,7 +3,7 @@
 Living checklist for the lab. Updated at the end of every working session.
 Full plan and reasoning: the Hybrid IAM playbook (kept outside this repo).
 
-_Last updated: 2026-12-28_
+_Last updated: 2026-12-29_
 
 ## Where things stand
 
@@ -34,6 +34,18 @@ _Last updated: 2026-12-28_
   - [ ] real sign-ins: one Marketing employee lands as Editor, one intern as Subscriber
   - Known gap: Entra ID Free can't assign groups to apps, so re-run `entra/assign-app-roles.py` after group changes. The WordPress role updates at the next login, not right away
   - **Parked 2026-12-28** (my call, Phase 1 starts first): emergency WordPress admin login check, disabled-user demo, 3-minute video, README screenshots. Phase 0 isn't done until these exist.
+
+- **Phase 1: Proxmox + Ansible (2026-12-29).** Runs on my own server, separate from the identity lab.
+  - [x] jump VM with a default-deny firewall, and a private network behind it (made by hand)
+  - [x] `proxmox/ansible/site.yml`: updates, firewall, SSH lockdown, Docker; second run `changed=0` on a hand-made VM
+  - [x] `proxmox/terraform`: limited token, test VM created with `terraform apply`
+  - [x] run the playbook on the Terraform VM, second run `changed=0`
+  - [x] repeatable firewall test (`proxmox/tests/ports.sh`) and CI checks
+  - [x] moved the Terraform permission from the VM to a pool, so it survives a destroy. The timed rebuild is the real proof
+  - [ ] timed rebuild: destroy the test VM, then create and set it up again from code
+  - [ ] make the Mac trust Proxmox's certificate, then remove `insecure = true`
+  - [ ] put the jump VM, private network and template in code too
+  - [ ] small k3s install with Ansible
 
 ## Up next (in order)
 

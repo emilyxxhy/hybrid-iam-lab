@@ -1,0 +1,227 @@
+---
+- name: Set up and lock down the app server
+  hosts: servers
+  become: true
+  gather_facts: false     # done below, once the server is ready
+  force_handlers: true    # if a task fails, still load rules already written
+
+  pre_tasks:
+    # A brand new VM needs a moment before it can be set up
+    - name: Wait until SSH works
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    - name: Wait until first-boot setup has finished
+      ansible.builtin.command: cloud-init status --wait
+      register: cloud_init
+      changed_when: false
+      failed_when: cloud_init.rc not in [0, 2]    # 2 = finished with warnings
+
+    - name: Read facts about the server
+      ansible.builtin.setup:
+
+  tasks:
+    # --- Updates: close known security holes ---
+    # The updater comes first: it is what notices that a new kernel needs a reboot
+    - name: Install the updater, the firewall and the Proxmox agent
+      ansible.builtin.apt:
+        name:
+          - qemu-guest-agent
+          - unattended-upgrades
+          - nftables
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+        lock_timeout: 300      # wait if a fresh VM is already updating itself
+
+    - name: Update all packages
+      ansible.builtin.apt:
+        upgrade: dist
+        lock_timeout: 300
+
+    - name: Proxmox agent is running
+      ansible.builtin.service:
+        name: qemu-guest-agent
+        state: started
+
+    - name: Install security updates automatically every day
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Unattended-Upgrade "1";
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Reboot at night, only when an update needs it
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/52unattended-upgrades-local
+        content: |
+          Unattended-Upgrade::Automatic-Reboot "true";
+          Unattended-Upgrade::Automatic-Reboot-Time "09:00";
+        # 09:00 is server time (UTC), which is 4 AM in Florida in winter
+        owner: root
+        group: root
+        mode: "0644"
+
+    # --- Firewall: block everything coming in, then allow SSH from jump ---
+    # jump is this server's gateway, so its address and the network card's name
+    # come from the server itself
+    - name: Write the firewall rules
+      ansible.builtin.copy:
+        dest: /etc/nftables.conf
+        content: |
+          #!/usr/sbin/nft -f
+          # Only replaces our own table. "flush ruleset" would erase Docker's rules.
+          table inet lab_host
+          delete table inet lab_host
+          table inet lab_host {
+            # Traffic to the server itself
+            chain input {
+              type filter hook input priority filter; policy drop;
+              ct state established,related accept
+              ct state invalid drop
+              iif "lo" accept
+              icmp type echo-request accept
+              icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert } accept
+              ip saddr {{ ansible_facts['default_ipv4']['gateway'] }} tcp dport 22 accept
+            }
+            # Traffic from the network to containers. Docker sends it here,
+            # past the input chain, so it needs its own block.
+            chain forward {
+              type filter hook forward priority filter - 10; policy accept;
+              iifname "{{ ansible_facts['default_ipv4']['interface'] }}" ct state established,related accept
+              iifname "{{ ansible_facts['default_ipv4']['interface'] }}" drop
+            }
+          }
+        owner: root
+        group: root
+        mode: "0755"
+        validate: /usr/sbin/nft -c -f %s
+
+    - name: Firewall is on and starts at boot
+      ansible.builtin.service:
+        name: nftables
+        state: started
+        enabled: true
+
+    # Every run, because the service says "running" even if live rules were changed.
+    # Never restart nftables: that erases Docker's rules too.
+    - name: Load the firewall rules
+      ansible.builtin.command: nft -f /etc/nftables.conf
+      changed_when: false
+
+    # --- SSH: only emily, only with a key ---
+    - name: Lock down SSH
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/10-hardening.conf
+        content: |
+          PermitRootLogin no
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          AllowUsers emily
+          MaxAuthTries 3
+          LoginGraceTime 30
+          X11Forwarding no
+          AllowAgentForwarding no
+          AllowTcpForwarding local
+          PermitOpen localhost:* 127.0.0.1:*
+        owner: root
+        group: root
+        mode: "0644"
+        # The two forwarding lines allow a tunnel to this server's own ports only
+        validate: /usr/sbin/sshd -t -f %s     # refuse a broken file
+      notify: Reload SSH
+
+    # --- Close a listening port the server does not need (5355) ---
+    - name: Create the DNS settings folder
+      ansible.builtin.file:
+        path: /etc/systemd/resolved.conf.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Turn off local name broadcasting
+      ansible.builtin.copy:
+        dest: /etc/systemd/resolved.conf.d/10-hardening.conf
+        content: |
+          [Resolve]
+          LLMNR=no
+          MulticastDNS=no
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart DNS resolver
+
+    # --- Docker ---
+    - name: Install Docker
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-cli
+          - docker-compose
+        state: present
+        lock_timeout: 300
+
+    - name: Set safe Docker defaults
+      ansible.builtin.copy:
+        dest: /etc/docker/daemon.json
+        # no-new-privileges: a program in a container can't gain extra rights
+        # ip + default-network-opts: published ports stay private by default
+        # log-opts: logs can't fill the disk
+        content: |
+          {
+            "no-new-privileges": true,
+            "live-restore": true,
+            "ip": "127.0.0.1",
+            "default-network-opts": {
+              "bridge": {
+                "com.docker.network.bridge.host_binding_ipv4": "127.0.0.1"
+              }
+            },
+            "log-driver": "json-file",
+            "log-opts": { "max-size": "10m", "max-file": "3" }
+          }
+        owner: root
+        group: root
+        mode: "0644"
+        validate: /usr/sbin/dockerd --validate --config-file=%s
+      notify: Restart Docker
+
+    - name: Docker is running and starts at boot
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    # --- Reboot now if an update is waiting for one ---
+    - name: Apply the changes above before any reboot
+      ansible.builtin.meta: flush_handlers
+
+    - name: Check if a reboot is needed
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_file
+
+    - name: Reboot if needed
+      ansible.builtin.reboot:
+      when: reboot_file.stat.exists
+
+  # Handlers run only if a task above changed something
+  handlers:
+    - name: Reload SSH
+      ansible.builtin.service:
+        name: ssh
+        state: reloaded
+
+    - name: Restart DNS resolver
+      ansible.builtin.service:
+        name: systemd-resolved
+        state: restarted
+
+    - name: Restart Docker
+      ansible.builtin.service:
+        name: docker
+        state: restarted
